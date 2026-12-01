@@ -1,20 +1,26 @@
 {
-  "name": "opa-speed-videos",
-  "version": "0.8.6",
+  "name": "opa-speed-utils",
+  "version": "1.5.4",
   "private": true,
-  "description": "Extensão para pesquisar vídeos de suporte e inserir links no rascunho do Opa! Suite.",
+  "description": "Vídeos, pendências e fila no Opa! Suite, com templates de texto nos sites do navegador.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/a-v99/opa_speed_videos.git"
+    "url": "https://github.com/a-v99/opa_speed_utils.git"
   },
-  "homepage": "https://github.com/a-v99/opa_speed_videos",
-  "bugs": { "url": "https://github.com/a-v99/opa_speed_videos/issues" },
-  "engines": { "node": ">=22" },
+  "homepage": "https://github.com/a-v99/opa_speed_utils",
+  "bugs": {
+    "url": "https://github.com/a-v99/opa_speed_utils/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "check": "node scripts/check.cjs",
-    "test": "node --test tests/verify.cjs",
+    "test": "node --test tests/*.cjs",
     "package": "python3 scripts/package.py"
   },
-  "devDependencies": { "jsdom": "26.1.0" }
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
 }

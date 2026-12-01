@@ -1,23 +1,15 @@
 # Testes
 
-Execute na raiz do repositório, com Node.js 22 ou superior:
+`npm test` executa a suíte Node.js com jsdom e simulações das APIs do Chrome.
 
-```sh
-npm ci --ignore-scripts
-npm run check
-npm test
-```
+A suíte cobre os catálogos e controles de vídeos, atualização das pastas públicas com respostas locais, edição de títulos e mensagens, permissões, concorrência de gravações, checklist por atendimento, troca e reciclagem de cartões, duas abas abertas, tags prontas, ativação independente e o menu unificado.
 
-A suíte usa `jsdom`, APIs do Chrome simuladas e dados fictícios para testar o adaptador. Nenhum teste envia mensagens no Opa! ou modifica o Drive.
+`organization.cjs` acrescenta agrupamento por quantidade e itens, etiquetas em Sem pendências, prioridades e filtros independentes, ordenação, grupos recolhidos e mensagens não lidas, conclusão de tarefa em duas abas, mapeamento de tempo, mensagens antigas durante troca de atendimento, cartões reciclados, troca de lista, restauração dos estilos, detecção de conflito com OpaAlert, interfaces de opções/menu e ausência de ciclos de observadores. Inclui os padrões de 12 horas, migração dos valores padrão anteriores, conversão/validação dos campos Horas e Minutos, criação conjunta de prioridades e tags prontas, concorrência e limites sem gravação parcial. As mensagens do serviço são testadas com remetentes válidos e inválidos.
 
-Os catálogos, as pastas pessoais, a busca, a composição da mensagem, as permissões e as migrações são conferidos, incluindo falhas, duplicação e manutenção dos favoritos. A inserção confere o formato em uma única linha no evento `input` e numa leitura posterior para envio, além da ausência de HTML inserido, preservação do rascunho e tratamento de nomes como texto.
+O contexto de scripts do jsdom é compartilhado para reproduzir as declarações globais entre os arquivos carregados pelo navegador. As páginas de teste encerram observadores e assinaturas ao fechar.
 
-`fixtures/drive/` contém as listagens públicas de referência de 08/10/2026, sanitizadas para manter apenas títulos e links em HTML. Das 699 entradas originais, 696 são elegíveis após ignorar os três itens DELETAR de Integrações. A leitura completa é comparada com os catálogos; pastas excluídas não são consultadas. Imagens, scripts, estilos externos e o HTML de atendimentos não são incluídos.
+As respostas de pastas públicas em fixtures/drive são dados de teste; a suíte não acessa atendimentos reais.
 
-Os testes de títulos usam a página de opções conectada ao worker simulado. Conferem pasta e vídeo selecionados, salvamento, busca e inserção usando o novo nome, atualização com o popup aberto, persistência após atualizar/reiniciar, restauração do padrão, pastas pessoais, limites e rejeição de chamadas externas. Datas válidas e marcações de descarte são testadas separadamente de números comuns e tutoriais sobre exclusão.
+A revisão 1.1.1 inclui casos para tarefas pontuais soltas, tags prontas personalizadas, remoção de Outros/grupos vazios, subgrupos recolhidos por padrão e persistência de abertura, filtragem nativa antes da seleção de departamento e mudanças de seleção via ARIA.
 
-Para usar outro conjunto de listagens, defina `SPEEDVIDEOS_TREE_INDEX` com o caminho do índice JSON. Os caminhos `file` das pastas podem ser absolutos ou relativos ao diretório desse índice.
-
-As variáveis opcionais `SPEEDVIDEOS_FOLDER_HTML` e `SPEEDVIDEOS_STOCK_HTML` podem apontar para listagens de referência compatíveis para conferir individualmente as raízes de Fiscal e Estoque.
-
-Essas verificações não substituem o teste da extensão instalada no Chrome e a validação do editor real do Opa!.
+`templates.cjs` cobre validação, mais de 20 registros, bloqueio simétrico de prefixos, importação/backup, concorrência, falhas de armazenamento, inserção no rascunho, marcação literal, preservação de texto/linhas, confirmação sem envio, seleção/IME, campos excluídos, editores substituídos e editor/menu de templates. O alcance geral inclui sites HTTP/HTTPS, campos editáveis como texto, busca, URL, telefone, e-mail, senha e números compatíveis, textarea, contenteditable herdado, áreas protegidas, componentes com Shadow DOM aberto e alterações entre abas de domínios diferentes. O serviço completo também é testado com gravações simultâneas de template, favorito de vídeo e checklist.

@@ -30,7 +30,14 @@ function bundledCatalog(area) {
 async function validatedCatalog(raw, area) {
   if (area.personal) return core.validateCatalog(raw, area);
   const bundled = await bundledCatalog(area);
-  return core.validateCatalog({ ...(raw || bundled), titleOverrides: bundled.titleOverrides }, area);
+  const catalog = core.validateCatalog({ ...(raw || bundled), titleOverrides: bundled.titleOverrides }, area);
+  // Include newly bundled videos in older saved catalogs without replacing a newer Drive refresh.
+  if (raw && typeof catalog.snapshotDate === "string" && catalog.snapshotDate < bundled.snapshotDate) {
+    const ids = new Set(catalog.items.map((item) => item.id));
+    const added = bundled.items.filter((item) => !ids.has(item.id)).slice(0, core.maxItems - catalog.items.length);
+    if (added.length) return { ...catalog, items: [...catalog.items, ...added], itemCount: catalog.items.length + added.length };
+  }
+  return catalog;
 }
 function isLegacyFinance(catalog) {
   return catalog?.source?.folderId === core.legacyFinanceFolderId;
@@ -79,7 +86,7 @@ async function migrateBundledPersonalFolders() {
   personalFoldersMigrated = true;
 }
 async function getState() {
-  const stored = await chrome.storage.local.get(["catalog", "catalogs", "favorites", "opaOrigin", "lastSync", "lastSyncByArea", "activeArea", "introduction", "personalFolders", "videoTitles"]);
+  const stored = await chrome.storage.local.get(["catalog", "catalogs", "favorites", "opaOrigin", "lastSync", "lastSyncByArea", "activeArea", "introduction", "includeTitle", "personalFolders", "videoTitles"]);
   const personalFolders = core.validatePersonalFolders(stored.personalFolders);
   const areas = [...core.areas, ...personalFolders];
   const catalogs = Object.fromEntries(await Promise.all(core.areas.map(async (area) => {
@@ -98,6 +105,7 @@ async function getState() {
   return { catalog: catalogs[activeArea], catalogs, areas, personalFolders, activeArea, favorites: stored.favorites || [],
     opaOrigin: stored.opaOrigin === "" ? "" : core.opaOrigin,
     introduction: typeof stored.introduction === "string" ? core.validateIntroduction(stored.introduction) : core.defaultIntroduction,
+    includeTitle: stored.includeTitle !== false,
     videoTitles,
     lastSync: lastSyncByArea[activeArea] || null, lastSyncByArea, css: await styleText };
 }
@@ -133,12 +141,13 @@ async function register(origin, inject = true) {
   if (origin !== core.opaOrigin) throw new Error("Esta extensão funciona somente no suporte da IXCSoft.");
   const pattern = core.opaPattern;
   if (!await chrome.permissions.contains({ origins: [pattern] })) return;
+  const files = ["core.js", "view.js", "layout.js", "content.js"];
   await chrome.scripting.registerContentScripts([{ id: scriptId, matches: [pattern],
-    js: ["core.js", "view.js", "content.js"], runAt: "document_idle", persistAcrossSessions: true }]);
+    js: files, runAt: "document_start", persistAcrossSessions: true }]);
   if (inject) {
     const tabs = await chrome.tabs.query({ url: pattern });
     await Promise.allSettled(tabs.filter((tab) => { try { return new URL(tab.url).origin === origin; } catch { return false; } })
-      .map((tab) => chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["core.js", "view.js", "content.js"] })));
+      .map((tab) => chrome.scripting.executeScript({ target: { tabId: tab.id }, files })));
   }
 }
 async function initializeOrigin(inject = true) {
@@ -153,7 +162,10 @@ async function initializeOrigin(inject = true) {
 }
 async function dispatch(message) {
   switch (message.type) {
-    case "SV_STATE": return { ok: true, state: await getState() };
+    case "SV_STATE":
+      // A reopened panel must see preferences queued by the previous panel.
+      await changes;
+      return { ok: true, state: await getState() };
     case "SV_SET_AREA": return serial(async () => {
       const area = await configuredArea(message.areaId);
       await chrome.storage.local.set({ activeArea: area.id });
@@ -163,6 +175,12 @@ async function dispatch(message) {
       const introduction = core.validateIntroduction(message.introduction);
       await chrome.storage.local.set({ introduction });
       return { ok: true, introduction };
+    });
+    case "SV_SET_INCLUDE_TITLE": return serial(async () => {
+      const { includeTitle } = message;
+      if (typeof includeTitle !== "boolean") throw new Error("A opção de incluir mensagem e título é inválida.");
+      await chrome.storage.local.set({ includeTitle });
+      return { ok: true };
     });
     case "SV_SET_VIDEO_TITLE":
     case "SV_RESET_VIDEO_TITLE": return serial(async () => {
@@ -314,7 +332,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   })().then(respond, (error) => respond({ ok: false, error: error.message || "Não foi possível concluir a ação." }));
   return true;
 });
-chrome.runtime.onInstalled.addListener(() => serial(() => initializeOrigin()).catch(console.error));
+chrome.runtime.onInstalled.addListener(() => serial(async () => {
+  await chrome.storage.local.remove("opa-utils/external-agent");
+  await initializeOrigin();
+}).catch(console.error));
 chrome.runtime.onStartup.addListener(() => serial(() => initializeOrigin(false)).catch(console.error));
 chrome.permissions.onAdded.addListener(({ origins }) => {
   if (origins?.includes(core.opaPattern)) return serial(() => initializeOrigin()).catch(console.error);
@@ -328,3 +349,12 @@ chrome.permissions.onRemoved.addListener(() => {
     }
   }).catch(console.error);
 });
+
+// Both modules use the same service worker, storage and write queue.
+importScripts("pendencias/settings.js");
+importScripts("pendencias/background.js");
+importScripts("utils-background.js");
+importScripts("organization/core.js");
+importScripts("organization/background.js");
+importScripts("templates/core.js");
+importScripts("templates/background.js");

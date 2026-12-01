@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "areaId": "financeiro",
-  "snapshotDate": "2026-10-08",
+  "snapshotDate": "2026-11-19",
   "source": {
     "name": "2026 Financeiro - Speed Videos Suporte",
     "folderId": "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC",
@@ -9,6 +9,21 @@
     "scope": "Pasta e subpastas; exclui nomes contendo fora de contexto, fora do contexto ou regravar."
   },
   "items": [
+    {
+      "id": "11XdhZc-Qe2TU2zVcSRKkrHVbBuXK2BhT",
+      "originalFilename": "cert.pem",
+      "title": "cert.pem",
+      "topic": "Financeiro",
+      "displayTitle": "cert.pem",
+      "hasSubject": false,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/11XdhZc-Qe2TU2zVcSRKkrHVbBuXK2BhT/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "cert.pem cert.pem financeiro  financeiro",
+      "folderId": "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC",
+      "folderPath": "Financeiro"
+    },
     {
       "id": "105nWveNwM7BOglvVnoTwTqt4UoH3ZNRd",
       "originalFilename": "Como atualizar a versão do software do sistema.mp4",
@@ -55,6 +70,21 @@
       "folderPath": "Financeiro / Agrupamento de Faturas"
     },
     {
+      "id": "1G8sxqCzzHNJZAC9nxq2NE-S_vqg9ite9",
+      "originalFilename": "[Agrupamento de Faturas | Geração de Faturas e Financeiro]Como gerar Faturas e Financeiro em Lote para 2027.mp4",
+      "title": "Como gerar Faturas e Financeiro em Lote para 2027",
+      "topic": "Agrupamento de Faturas | Geração de Faturas e Financeiro",
+      "displayTitle": "Agrupamento de Faturas | Geração de Faturas e Financeiro | Como gerar Faturas e Financeiro em Lote para 2027",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1G8sxqCzzHNJZAC9nxq2NE-S_vqg9ite9/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[agrupamento de faturas | geracao de faturas e financeiro]como gerar faturas e financeiro em lote para 2027.mp4 como gerar faturas e financeiro em lote para 2027 agrupamento de faturas | geracao de faturas e financeiro  financeiro / agrupamento de faturas",
+      "folderId": "1UZaBjx3-_JlaH4uwGiN_pcey5uNMeokj",
+      "folderPath": "Financeiro / Agrupamento de Faturas"
+    },
+    {
       "id": "1JhEITM85NfFSbew0ynCkly-JRxwdxnBx",
       "originalFilename": "[Agrupamento de faturas | Geração de Financeiro] Como Gerar faturas e financeiro.mp4",
       "title": "Como Gerar faturas e financeiro",
@@ -70,111 +100,6 @@
       "folderPath": "Financeiro / Agrupamento de Faturas"
     },
     {
-      "id": "1G8sxqCzzHNJZAC9nxq2NE-S_vqg9ite9",
-      "originalFilename": "[Agrupamento de Faturas | Gereação de Faturas e Financeiro]Como gerar Faturas e Financeiro em Lote para 2027.mp4",
-      "title": "Como gerar Faturas e Financeiro em Lote para 2027",
-      "topic": "Agrupamento de Faturas | Gereação de Faturas e Financeiro",
-      "displayTitle": "Agrupamento de Faturas | Gereação de Faturas e Financeiro | Como gerar Faturas e Financeiro em Lote para 2027",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": "mp4",
-      "url": "https://drive.google.com/file/d/1G8sxqCzzHNJZAC9nxq2NE-S_vqg9ite9/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[agrupamento de faturas | gereacao de faturas e financeiro]como gerar faturas e financeiro em lote para 2027.mp4 como gerar faturas e financeiro em lote para 2027 agrupamento de faturas | gereacao de faturas e financeiro  financeiro / agrupamento de faturas",
-      "folderId": "1UZaBjx3-_JlaH4uwGiN_pcey5uNMeokj",
-      "folderPath": "Financeiro / Agrupamento de Faturas"
-    },
-    {
-      "id": "1yftScSc35pSEvF7y_pgKSSooXyuwKryM",
-      "originalFilename": "[Carteira de cobrança | Asaas] Como criar credenciais na Asaas",
-      "title": "Como criar credenciais na Asaas",
-      "topic": "Carteira de cobrança | Asaas",
-      "displayTitle": "Carteira de cobrança | Asaas | Como criar credenciais na Asaas",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1yftScSc35pSEvF7y_pgKSSooXyuwKryM/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | asaas] como criar credenciais na asaas como criar credenciais na asaas carteira de cobranca | asaas  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1eePDYj1Nb6Ln6oM5Fs-WjDhuer-IZCPO",
-      "originalFilename": "[Carteira de cobrança | Banco do Brasil API] Como criar credenciais para no developers do BB",
-      "title": "Como criar credenciais para no developers do BB",
-      "topic": "Carteira de cobrança | Banco do Brasil API",
-      "displayTitle": "Carteira de cobrança | Banco do Brasil API | Como criar credenciais para no developers do BB",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1eePDYj1Nb6Ln6oM5Fs-WjDhuer-IZCPO/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | banco do brasil api] como criar credenciais para no developers do bb como criar credenciais para no developers do bb carteira de cobranca | banco do brasil api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1YIwCbvoCJLloBTo2ep8G33mDGVW7YD-a",
-      "originalFilename": "[Carteira de cobrança | Bradesco API] Como solicitar a integração como parceiros no Opt-In",
-      "title": "Como solicitar a integração como parceiros no Opt-In",
-      "topic": "Carteira de cobrança | Bradesco API",
-      "displayTitle": "Carteira de cobrança | Bradesco API | Como solicitar a integração como parceiros no Opt-In",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1YIwCbvoCJLloBTo2ep8G33mDGVW7YD-a/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | bradesco api] como solicitar a integracao como parceiros no opt-in como solicitar a integracao como parceiros no opt-in carteira de cobranca | bradesco api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1c_tfva0ecEU_mk9bHNH3PHCqlSBdDWKK",
-      "originalFilename": "[Carteira de cobrança | Cel Payments] Como criar credenciais para a Cel Payments",
-      "title": "Como criar credenciais para a Cel Payments",
-      "topic": "Carteira de cobrança | Cel Payments",
-      "displayTitle": "Carteira de cobrança | Cel Payments | Como criar credenciais para a Cel Payments",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1c_tfva0ecEU_mk9bHNH3PHCqlSBdDWKK/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | cel payments] como criar credenciais para a cel payments como criar credenciais para a cel payments carteira de cobranca | cel payments  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "17-AcTEuPYga8nXZaOamLYEsuklrhQUTl",
-      "originalFilename": "[Carteira de cobrança | Cielo] Como gerar credenciais na Cielo",
-      "title": "Como gerar credenciais na Cielo",
-      "topic": "Carteira de cobrança | Cielo",
-      "displayTitle": "Carteira de cobrança | Cielo | Como gerar credenciais na Cielo",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/17-AcTEuPYga8nXZaOamLYEsuklrhQUTl/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | cielo] como gerar credenciais na cielo como gerar credenciais na cielo carteira de cobranca | cielo  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1iQyDDyFtrmbNnNmQDnq1xqh-qpN2MQuD",
-      "originalFilename": "[Carteira de cobrança | EFÍ] Como criar credenciais na EFÍ",
-      "title": "Como criar credenciais na EFÍ",
-      "topic": "Carteira de cobrança | EFÍ",
-      "displayTitle": "Carteira de cobrança | EFÍ | Como criar credenciais na EFÍ",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1iQyDDyFtrmbNnNmQDnq1xqh-qpN2MQuD/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | efi] como criar credenciais na efi como criar credenciais na efi carteira de cobranca | efi  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
       "id": "1QYtfptkmTqgyPsiT0UcP_zpcMOmcMsFE",
       "originalFilename": "[Carteira de Cobrança | Homologação] Como configurar uma alternativa PIX na carteira.mp4",
       "title": "Como configurar uma alternativa PIX na carteira",
@@ -186,21 +111,6 @@
       "url": "https://drive.google.com/file/d/1QYtfptkmTqgyPsiT0UcP_zpcMOmcMsFE/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[carteira de cobranca | homologacao] como configurar uma alternativa pix na carteira.mp4 como configurar uma alternativa pix na carteira carteira de cobranca | homologacao  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1rhZ1UiSpAwM6scQ_aNWeTruM22EPv5k6",
-      "originalFilename": "[Carteira de cobrança | Modobank] Como cancelar QR Code pix modobank.mp4",
-      "title": "Como cancelar QR Code pix modobank",
-      "topic": "Carteira de cobrança | Modobank",
-      "displayTitle": "Carteira de cobrança | Modobank | Como cancelar QR Code pix modobank",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": "mp4",
-      "url": "https://drive.google.com/file/d/1rhZ1UiSpAwM6scQ_aNWeTruM22EPv5k6/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | modobank] como cancelar qr code pix modobank.mp4 como cancelar qr code pix modobank carteira de cobranca | modobank  financeiro / carteira de cobranca",
       "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
       "folderPath": "Financeiro / Carteira de Cobrança"
     },
@@ -231,111 +141,6 @@
       "url": "https://drive.google.com/file/d/1m7nKx9zK2uZl6Tk0avxkdCEJHMzQKymS/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[carteira de cobranca | pix] habilitar pix na central do assinante.mp4 habilitar pix na central do assinante carteira de cobranca | pix  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1hZgBgsDjvCjssqlnDvYCz-z4FqUyMJyn",
-      "originalFilename": "[Carteira de cobrança | QI Tech] Layout CNAB de Cobrança",
-      "title": "Layout CNAB de Cobrança",
-      "topic": "Carteira de cobrança | QI Tech",
-      "displayTitle": "Carteira de cobrança | QI Tech | Layout CNAB de Cobrança",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1hZgBgsDjvCjssqlnDvYCz-z4FqUyMJyn/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | qi tech] layout cnab de cobranca layout cnab de cobranca carteira de cobranca | qi tech  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1rgW5JH3lviDGQ2nXO0F_5fE_JeBpfYlk",
-      "originalFilename": "[Carteira de cobrança | Remessa e retorno] Como criar uma remessa.mp4",
-      "title": "Como criar uma remessa",
-      "topic": "Carteira de cobrança | Remessa e retorno",
-      "displayTitle": "Carteira de cobrança | Remessa e retorno | Como criar uma remessa",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": "mp4",
-      "url": "https://drive.google.com/file/d/1rgW5JH3lviDGQ2nXO0F_5fE_JeBpfYlk/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | remessa e retorno] como criar uma remessa.mp4 como criar uma remessa carteira de cobranca | remessa e retorno  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1cVdqUghRSPyx6sVV_k2jh3dpuN2K3l40",
-      "originalFilename": "[Carteira de cobrança | Santander API] Como criar credenciais no developers do Santander",
-      "title": "Como criar credenciais no developers do Santander",
-      "topic": "Carteira de cobrança | Santander API",
-      "displayTitle": "Carteira de cobrança | Santander API | Como criar credenciais no developers do Santander",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1cVdqUghRSPyx6sVV_k2jh3dpuN2K3l40/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | santander api] como criar credenciais no developers do santander como criar credenciais no developers do santander carteira de cobranca | santander api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1TiMka5gqbKEQsoVmW26QRZxV-ohUTS2_",
-      "originalFilename": "[Carteira de cobrança | Sicoob API] Como criar credenciais no developers do Sicoob",
-      "title": "Como criar credenciais no developers do Sicoob",
-      "topic": "Carteira de cobrança | Sicoob API",
-      "displayTitle": "Carteira de cobrança | Sicoob API | Como criar credenciais no developers do Sicoob",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1TiMka5gqbKEQsoVmW26QRZxV-ohUTS2_/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | sicoob api] como criar credenciais no developers do sicoob como criar credenciais no developers do sicoob carteira de cobranca | sicoob api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1nlIOwK9-yMkYmoqfnFl1OVMFF6pD9PWd",
-      "originalFilename": "[Carteira de cobrança | Sicredi API] Como criar Acess Token",
-      "title": "Como criar Acess Token",
-      "topic": "Carteira de cobrança | Sicredi API",
-      "displayTitle": "Carteira de cobrança | Sicredi API | Como criar Acess Token",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1nlIOwK9-yMkYmoqfnFl1OVMFF6pD9PWd/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | sicredi api] como criar acess token como criar acess token carteira de cobranca | sicredi api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "1RGNqRljbI5zcM2UodnruKTyWE0S5xaN3",
-      "originalFilename": "[Carteira de cobrança | Sicredi API] Como criar Código de Acesso",
-      "title": "Como criar Código de Acesso",
-      "topic": "Carteira de cobrança | Sicredi API",
-      "displayTitle": "Carteira de cobrança | Sicredi API | Como criar Código de Acesso",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/1RGNqRljbI5zcM2UodnruKTyWE0S5xaN3/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | sicredi api] como criar codigo de acesso como criar codigo de acesso carteira de cobranca | sicredi api  financeiro / carteira de cobranca",
-      "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
-      "folderPath": "Financeiro / Carteira de Cobrança"
-    },
-    {
-      "id": "15Sbsb5JRdF_7Y9NMam5O0DDg8Xqv81A9",
-      "originalFilename": "[Carteira de cobrança | Widepay] Como gerar token no Widepay",
-      "title": "Como gerar token no Widepay",
-      "topic": "Carteira de cobrança | Widepay",
-      "displayTitle": "Carteira de cobrança | Widepay | Como gerar token no Widepay",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": null,
-      "url": "https://drive.google.com/file/d/15Sbsb5JRdF_7Y9NMam5O0DDg8Xqv81A9/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[carteira de cobranca | widepay] como gerar token no widepay como gerar token no widepay carteira de cobranca | widepay  financeiro / carteira de cobranca",
       "folderId": "1b40_Yhbp1v5lKzxlhWtKo4TYQd0_LR_q",
       "folderPath": "Financeiro / Carteira de Cobrança"
     },
@@ -696,6 +501,21 @@
       "url": "https://drive.google.com/file/d/12f4wClwqHokVbSUOzr2c5Nn68HaWtb00/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[contas a receber | impressao de boletos]  como realizar a impressao em massa de boletos.mp4 como realizar a impressao em massa de boletos contas a receber | impressao de boletos  financeiro / contas a receber",
+      "folderId": "1psaqNGgKLcEt17TtnetM5YeZdpYYZPId",
+      "folderPath": "Financeiro / Contas a receber"
+    },
+    {
+      "id": "1fqqrflb_HxG9vdb6P-AOIkrE-y3-kcBF",
+      "originalFilename": "[Contas a receber | Impressão de boletos] Identificar qual boleto ocorreu erro na comunicação em massa.webm",
+      "title": "Identificar qual boleto ocorreu erro na comunicação em massa",
+      "topic": "Contas a receber | Impressão de boletos",
+      "displayTitle": "Contas a receber | Impressão de boletos | Identificar qual boleto ocorreu erro na comunicação em massa",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "webm",
+      "url": "https://drive.google.com/file/d/1fqqrflb_HxG9vdb6P-AOIkrE-y3-kcBF/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[contas a receber | impressao de boletos] identificar qual boleto ocorreu erro na comunicacao em massa.webm identificar qual boleto ocorreu erro na comunicacao em massa contas a receber | impressao de boletos  financeiro / contas a receber",
       "folderId": "1psaqNGgKLcEt17TtnetM5YeZdpYYZPId",
       "folderPath": "Financeiro / Contas a receber"
     },
@@ -1405,6 +1225,21 @@
       "folderPath": "Financeiro / Geração de financeiro"
     },
     {
+      "id": "1C_3Yskyojl8OftXKGPPnuHiwbx7hPLPl",
+      "originalFilename": "[Rotinas | Contratos] Gerar financeiros em lote para 2027.mp4",
+      "title": "Gerar financeiros em lote para 2027",
+      "topic": "Rotinas | Contratos",
+      "displayTitle": "Rotinas | Contratos | Gerar financeiros em lote para 2027",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1C_3Yskyojl8OftXKGPPnuHiwbx7hPLPl/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[rotinas | contratos] gerar financeiros em lote para 2027.mp4 gerar financeiros em lote para 2027 rotinas | contratos  financeiro / geracao de financeiro",
+      "folderId": "1FVyYp_rAwAuatjwxXoo5IEOkoSJHEo9D",
+      "folderPath": "Financeiro / Geração de financeiro"
+    },
+    {
       "id": "1g-u5Q3WrHEp-0qKsg9A4elyKFmLKW7zh",
       "originalFilename": "[Modelo de contrato ] Como inserir um contrato através de um PDF.mp4",
       "title": "Como inserir um contrato através de um PDF",
@@ -1416,6 +1251,21 @@
       "url": "https://drive.google.com/file/d/1g-u5Q3WrHEp-0qKsg9A4elyKFmLKW7zh/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[modelo de contrato ] como inserir um contrato atraves de um pdf.mp4 como inserir um contrato atraves de um pdf modelo de contrato  financeiro / modelos e termos de contrato",
+      "folderId": "1iy91Si7XGnN4tUSk4_PzoKAnx2ljVlV8",
+      "folderPath": "Financeiro / Modelos e Termos de Contrato"
+    },
+    {
+      "id": "1SH2XlfcEpE197Wo3POas_UNiHypdeE0E",
+      "originalFilename": "[Modelo de contrato | Conversor] Como usar o conversor de modelo de contrato.mp4",
+      "title": "Como usar o conversor de modelo de contrato",
+      "topic": "Modelo de contrato | Conversor",
+      "displayTitle": "Modelo de contrato | Conversor | Como usar o conversor de modelo de contrato",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1SH2XlfcEpE197Wo3POas_UNiHypdeE0E/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[modelo de contrato | conversor] como usar o conversor de modelo de contrato.mp4 como usar o conversor de modelo de contrato modelo de contrato | conversor  financeiro / modelos e termos de contrato",
       "folderId": "1iy91Si7XGnN4tUSk4_PzoKAnx2ljVlV8",
       "folderPath": "Financeiro / Modelos e Termos de Contrato"
     },
@@ -1896,6 +1746,21 @@
       "url": "https://drive.google.com/file/d/11hH7-X-lMIZsDKX_N579qL0w6WHwVha_/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[contratos | pago ate] duplicidade de boletos duplicidade de boletos contratos | pago ate  financeiro / pago ate",
+      "folderId": "1HSN7yiTnQoF0VLus6AXPlYt-p3bWeNBT",
+      "folderPath": "Financeiro / Pago até"
+    },
+    {
+      "id": "1f-84RigQySEsszPPtnt6e7rfhkFjuN__",
+      "originalFilename": "[Contratos | Pago até] Explicação geral do funcionamento do pago até",
+      "title": "Explicação geral do funcionamento do pago até",
+      "topic": "Contratos | Pago até",
+      "displayTitle": "Contratos | Pago até | Explicação geral do funcionamento do pago até",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1f-84RigQySEsszPPtnt6e7rfhkFjuN__/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[contratos | pago ate] explicacao geral do funcionamento do pago ate explicacao geral do funcionamento do pago ate contratos | pago ate  financeiro / pago ate",
       "folderId": "1HSN7yiTnQoF0VLus6AXPlYt-p3bWeNBT",
       "folderPath": "Financeiro / Pago até"
     },
@@ -3250,8 +3115,23 @@
       "folderPath": "Financeiro / Relatórios"
     },
     {
+      "id": "1rgW5JH3lviDGQ2nXO0F_5fE_JeBpfYlk",
+      "originalFilename": "[Remessa e retorno] Como criar uma remessa.mp4",
+      "title": "Como criar uma remessa",
+      "topic": "Remessa e retorno",
+      "displayTitle": "Remessa e retorno | Como criar uma remessa",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1rgW5JH3lviDGQ2nXO0F_5fE_JeBpfYlk/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[remessa e retorno] como criar uma remessa.mp4 como criar uma remessa remessa e retorno  financeiro / remessa e retorno",
+      "folderId": "1LSjIBgpt4Sogd98N6hMBCz2gZ_P59oRL",
+      "folderPath": "Financeiro / Remessa e Retorno"
+    },
+    {
       "id": "1K-10bnek09OY9u3hPYa4IeYeNGgQY8R-",
-      "originalFilename": "[Retorno | Relatório de retorno bancário]Como localizar boleto pelo nosso número.webm",
+      "originalFilename": "[Retorno | Relatório de retorno bancário] Como localizar boleto pelo nosso número.webm",
       "title": "Como localizar boleto pelo nosso número",
       "topic": "Retorno | Relatório de retorno bancário",
       "displayTitle": "Retorno | Relatório de retorno bancário | Como localizar boleto pelo nosso número",
@@ -3260,7 +3140,7 @@
       "format": "webm",
       "url": "https://drive.google.com/file/d/1K-10bnek09OY9u3hPYa4IeYeNGgQY8R-/view?usp=drive_web",
       "checkmarkInFilename": false,
-      "searchText": "[retorno | relatorio de retorno bancario]como localizar boleto pelo nosso numero.webm como localizar boleto pelo nosso numero retorno | relatorio de retorno bancario  financeiro / remessa e retorno",
+      "searchText": "[retorno | relatorio de retorno bancario] como localizar boleto pelo nosso numero.webm como localizar boleto pelo nosso numero retorno | relatorio de retorno bancario  financeiro / remessa e retorno",
       "folderId": "1LSjIBgpt4Sogd98N6hMBCz2gZ_P59oRL",
       "folderPath": "Financeiro / Remessa e Retorno"
     },
@@ -3336,21 +3216,6 @@
       "url": "https://drive.google.com/file/d/1Y8sxd2DQz7QrsrEkpOKP6Jy5MYk-no4Z/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "[rotinas | contratos] como realizar a liberacao de acesso em massa.mp4 como realizar a liberacao de acesso em massa rotinas | contratos  financeiro / rotinas e tarefas",
-      "folderId": "1SPpNUAVCgShm-feQH4LgoL7MQRmiKWx4",
-      "folderPath": "Financeiro / Rotinas e Tarefas"
-    },
-    {
-      "id": "1c4patBLg31LfBKq9EWf8kCYlncVOafxy",
-      "originalFilename": "[Rotinas | Contratos] Gerar financeiros em lote para 2027.mp4",
-      "title": "Gerar financeiros em lote para 2027",
-      "topic": "Rotinas | Contratos",
-      "displayTitle": "Rotinas | Contratos | Gerar financeiros em lote para 2027",
-      "hasSubject": true,
-      "dateInFilename": null,
-      "format": "mp4",
-      "url": "https://drive.google.com/file/d/1c4patBLg31LfBKq9EWf8kCYlncVOafxy/view?usp=drive_web",
-      "checkmarkInFilename": false,
-      "searchText": "[rotinas | contratos] gerar financeiros em lote para 2027.mp4 gerar financeiros em lote para 2027 rotinas | contratos  financeiro / rotinas e tarefas",
       "folderId": "1SPpNUAVCgShm-feQH4LgoL7MQRmiKWx4",
       "folderPath": "Financeiro / Rotinas e Tarefas"
     },
@@ -4330,6 +4195,276 @@
       "folderPath": "Financeiro / Biblioteca de vídeos do Cadu / Renegociação de Boletos"
     },
     {
+      "id": "1yftScSc35pSEvF7y_pgKSSooXyuwKryM",
+      "originalFilename": "[Carteira de cobrança | Asaas] Como criar credenciais na Asaas",
+      "title": "Como criar credenciais na Asaas",
+      "topic": "Carteira de cobrança | Asaas",
+      "displayTitle": "Carteira de cobrança | Asaas | Como criar credenciais na Asaas",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1yftScSc35pSEvF7y_pgKSSooXyuwKryM/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | asaas] como criar credenciais na asaas como criar credenciais na asaas carteira de cobranca | asaas  financeiro / carteira de cobranca / asaas",
+      "folderId": "1scNZ9SiiAVOLevF5ld-h7edueqwxZjGG",
+      "folderPath": "Financeiro / Carteira de Cobrança / Asaas"
+    },
+    {
+      "id": "1eePDYj1Nb6Ln6oM5Fs-WjDhuer-IZCPO",
+      "originalFilename": "[Carteira de cobrança | Banco do Brasil API] Como criar credenciais para no developers do BB",
+      "title": "Como criar credenciais para no developers do BB",
+      "topic": "Carteira de cobrança | Banco do Brasil API",
+      "displayTitle": "Carteira de cobrança | Banco do Brasil API | Como criar credenciais para no developers do BB",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1eePDYj1Nb6Ln6oM5Fs-WjDhuer-IZCPO/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | banco do brasil api] como criar credenciais para no developers do bb como criar credenciais para no developers do bb carteira de cobranca | banco do brasil api  financeiro / carteira de cobranca / banco do brasil",
+      "folderId": "10HsF8ROYeGoXjerArJWhAyYGrLuMmPku",
+      "folderPath": "Financeiro / Carteira de Cobrança / Banco do Brasil"
+    },
+    {
+      "id": "1FOP0hBikgLbpB_FyY5TDSXVx7cSwWe_0",
+      "originalFilename": "[Carteira de cobrança | Bradesco API] Como resolver o erro Api retornou: CLIENTE JA CADASTRADO NO WEBHOOK. (Codigo) CBCA0226",
+      "title": "Como resolver o erro Api retornou: CLIENTE JA CADASTRADO NO WEBHOOK. (Codigo) CBCA0226",
+      "topic": "Carteira de cobrança | Bradesco API",
+      "displayTitle": "Carteira de cobrança | Bradesco API | Como resolver o erro Api retornou: CLIENTE JA CADASTRADO NO WEBHOOK. (Codigo) CBCA0226",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1FOP0hBikgLbpB_FyY5TDSXVx7cSwWe_0/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | bradesco api] como resolver o erro api retornou: cliente ja cadastrado no webhook. (codigo) cbca0226 como resolver o erro api retornou: cliente ja cadastrado no webhook. (codigo) cbca0226 carteira de cobranca | bradesco api  financeiro / carteira de cobranca / bradesco",
+      "folderId": "17Np1m4deevKBCEqkhnGBT1U2uR6D6cNR",
+      "folderPath": "Financeiro / Carteira de Cobrança / Bradesco"
+    },
+    {
+      "id": "1YIwCbvoCJLloBTo2ep8G33mDGVW7YD-a",
+      "originalFilename": "[Carteira de cobrança | Bradesco API] Como solicitar a integração como parceiros no Opt-In",
+      "title": "Como solicitar a integração como parceiros no Opt-In",
+      "topic": "Carteira de cobrança | Bradesco API",
+      "displayTitle": "Carteira de cobrança | Bradesco API | Como solicitar a integração como parceiros no Opt-In",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1YIwCbvoCJLloBTo2ep8G33mDGVW7YD-a/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | bradesco api] como solicitar a integracao como parceiros no opt-in como solicitar a integracao como parceiros no opt-in carteira de cobranca | bradesco api  financeiro / carteira de cobranca / bradesco",
+      "folderId": "17Np1m4deevKBCEqkhnGBT1U2uR6D6cNR",
+      "folderPath": "Financeiro / Carteira de Cobrança / Bradesco"
+    },
+    {
+      "id": "1c_tfva0ecEU_mk9bHNH3PHCqlSBdDWKK",
+      "originalFilename": "[Carteira de cobrança | Cel Payments] Como criar credenciais para a Cel Payments",
+      "title": "Como criar credenciais para a Cel Payments",
+      "topic": "Carteira de cobrança | Cel Payments",
+      "displayTitle": "Carteira de cobrança | Cel Payments | Como criar credenciais para a Cel Payments",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1c_tfva0ecEU_mk9bHNH3PHCqlSBdDWKK/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | cel payments] como criar credenciais para a cel payments como criar credenciais para a cel payments carteira de cobranca | cel payments  financeiro / carteira de cobranca / cel payments",
+      "folderId": "10pd4zK1AXf6D8EosJ5dPBwhojEEiyfwj",
+      "folderPath": "Financeiro / Carteira de Cobrança / Cel Payments"
+    },
+    {
+      "id": "17-AcTEuPYga8nXZaOamLYEsuklrhQUTl",
+      "originalFilename": "[Carteira de cobrança | Cielo] Como gerar credenciais na Cielo",
+      "title": "Como gerar credenciais na Cielo",
+      "topic": "Carteira de cobrança | Cielo",
+      "displayTitle": "Carteira de cobrança | Cielo | Como gerar credenciais na Cielo",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/17-AcTEuPYga8nXZaOamLYEsuklrhQUTl/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | cielo] como gerar credenciais na cielo como gerar credenciais na cielo carteira de cobranca | cielo  financeiro / carteira de cobranca / cielo",
+      "folderId": "1WXyOXT1UqT2rQ29IlOhJOiwEwgZiyTua",
+      "folderPath": "Financeiro / Carteira de Cobrança / Cielo"
+    },
+    {
+      "id": "1iQyDDyFtrmbNnNmQDnq1xqh-qpN2MQuD",
+      "originalFilename": "[Carteira de cobrança | EFÍ] Como criar credenciais na EFÍ",
+      "title": "Como criar credenciais na EFÍ",
+      "topic": "Carteira de cobrança | EFÍ",
+      "displayTitle": "Carteira de cobrança | EFÍ | Como criar credenciais na EFÍ",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1iQyDDyFtrmbNnNmQDnq1xqh-qpN2MQuD/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | efi] como criar credenciais na efi como criar credenciais na efi carteira de cobranca | efi  financeiro / carteira de cobranca / efi",
+      "folderId": "14BlwnxpI8gaJbgYyFS_IZk3KIA7WkwRD",
+      "folderPath": "Financeiro / Carteira de Cobrança / EFÍ"
+    },
+    {
+      "id": "1vYdBJkWg32NFbtAmru1xbNzkkTFMgL-l",
+      "originalFilename": "[Carteira de cobrança | Iugu] Como gerar token Iugu",
+      "title": "Como gerar token Iugu",
+      "topic": "Carteira de cobrança | Iugu",
+      "displayTitle": "Carteira de cobrança | Iugu | Como gerar token Iugu",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1vYdBJkWg32NFbtAmru1xbNzkkTFMgL-l/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | iugu] como gerar token iugu como gerar token iugu carteira de cobranca | iugu  financeiro / carteira de cobranca / iugu",
+      "folderId": "1isC2pjlP86LyiWFhw7scgD1U5GbIFEbL",
+      "folderPath": "Financeiro / Carteira de Cobrança / Iugu"
+    },
+    {
+      "id": "1rhZ1UiSpAwM6scQ_aNWeTruM22EPv5k6",
+      "originalFilename": "[Carteira de cobrança | Modobank] Como cancelar QR Code pix modobank.mp4",
+      "title": "Como cancelar QR Code pix modobank",
+      "topic": "Carteira de cobrança | Modobank",
+      "displayTitle": "Carteira de cobrança | Modobank | Como cancelar QR Code pix modobank",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1rhZ1UiSpAwM6scQ_aNWeTruM22EPv5k6/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | modobank] como cancelar qr code pix modobank.mp4 como cancelar qr code pix modobank carteira de cobranca | modobank  financeiro / carteira de cobranca / modobank",
+      "folderId": "1TvwGPLshRLJijXHwHldZJb-7UxVCP_PA",
+      "folderPath": "Financeiro / Carteira de Cobrança / Modobank"
+    },
+    {
+      "id": "1hZgBgsDjvCjssqlnDvYCz-z4FqUyMJyn",
+      "originalFilename": "[Carteira de cobrança | QI Tech] Layout CNAB de Cobrança",
+      "title": "Layout CNAB de Cobrança",
+      "topic": "Carteira de cobrança | QI Tech",
+      "displayTitle": "Carteira de cobrança | QI Tech | Layout CNAB de Cobrança",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1hZgBgsDjvCjssqlnDvYCz-z4FqUyMJyn/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | qi tech] layout cnab de cobranca layout cnab de cobranca carteira de cobranca | qi tech  financeiro / carteira de cobranca / qi tech",
+      "folderId": "1GKFNSHUvBiISwSlTeND__JWDTQ5KLJsO",
+      "folderPath": "Financeiro / Carteira de Cobrança / QI Tech"
+    },
+    {
+      "id": "1cVdqUghRSPyx6sVV_k2jh3dpuN2K3l40",
+      "originalFilename": "[Carteira de cobrança | Santander API] Como criar credenciais no developers do Santander",
+      "title": "Como criar credenciais no developers do Santander",
+      "topic": "Carteira de cobrança | Santander API",
+      "displayTitle": "Carteira de cobrança | Santander API | Como criar credenciais no developers do Santander",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1cVdqUghRSPyx6sVV_k2jh3dpuN2K3l40/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | santander api] como criar credenciais no developers do santander como criar credenciais no developers do santander carteira de cobranca | santander api  financeiro / carteira de cobranca / santander",
+      "folderId": "1tr2SjORD5ivqitrqUEjWTIuHEvRnqXxL",
+      "folderPath": "Financeiro / Carteira de Cobrança / Santander"
+    },
+    {
+      "id": "1TiMka5gqbKEQsoVmW26QRZxV-ohUTS2_",
+      "originalFilename": "[Carteira de cobrança | Sicoob API] Como criar credenciais no developers do Sicoob",
+      "title": "Como criar credenciais no developers do Sicoob",
+      "topic": "Carteira de cobrança | Sicoob API",
+      "displayTitle": "Carteira de cobrança | Sicoob API | Como criar credenciais no developers do Sicoob",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1TiMka5gqbKEQsoVmW26QRZxV-ohUTS2_/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | sicoob api] como criar credenciais no developers do sicoob como criar credenciais no developers do sicoob carteira de cobranca | sicoob api  financeiro / carteira de cobranca / sicoob",
+      "folderId": "1k8qS9lkTFAnLszFlVmR1qkMRbtDScixg",
+      "folderPath": "Financeiro / Carteira de Cobrança / Sicoob"
+    },
+    {
+      "id": "1nlIOwK9-yMkYmoqfnFl1OVMFF6pD9PWd",
+      "originalFilename": "[Carteira de cobrança | Sicredi API] Como criar Acess Token",
+      "title": "Como criar Acess Token",
+      "topic": "Carteira de cobrança | Sicredi API",
+      "displayTitle": "Carteira de cobrança | Sicredi API | Como criar Acess Token",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1nlIOwK9-yMkYmoqfnFl1OVMFF6pD9PWd/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | sicredi api] como criar acess token como criar acess token carteira de cobranca | sicredi api  financeiro / carteira de cobranca / sicredi",
+      "folderId": "1_ztiVlad3thL5Ru1xEJWncWZY4IriGZb",
+      "folderPath": "Financeiro / Carteira de Cobrança / Sicredi"
+    },
+    {
+      "id": "1RGNqRljbI5zcM2UodnruKTyWE0S5xaN3",
+      "originalFilename": "[Carteira de cobrança | Sicredi API] Como criar Código de Acesso",
+      "title": "Como criar Código de Acesso",
+      "topic": "Carteira de cobrança | Sicredi API",
+      "displayTitle": "Carteira de cobrança | Sicredi API | Como criar Código de Acesso",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1RGNqRljbI5zcM2UodnruKTyWE0S5xaN3/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | sicredi api] como criar codigo de acesso como criar codigo de acesso carteira de cobranca | sicredi api  financeiro / carteira de cobranca / sicredi",
+      "folderId": "1_ztiVlad3thL5Ru1xEJWncWZY4IriGZb",
+      "folderPath": "Financeiro / Carteira de Cobrança / Sicredi"
+    },
+    {
+      "id": "1eQF1B94U_0osZu-sJ5ymYW7AMUytNh03",
+      "originalFilename": "[Carteira de cobrança | Sicredi] Manual de cobrança CNAB 240",
+      "title": "Manual de cobrança CNAB 240",
+      "topic": "Carteira de cobrança | Sicredi",
+      "displayTitle": "Carteira de cobrança | Sicredi | Manual de cobrança CNAB 240",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1eQF1B94U_0osZu-sJ5ymYW7AMUytNh03/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | sicredi] manual de cobranca cnab 240 manual de cobranca cnab 240 carteira de cobranca | sicredi  financeiro / carteira de cobranca / sicredi",
+      "folderId": "1_ztiVlad3thL5Ru1xEJWncWZY4IriGZb",
+      "folderPath": "Financeiro / Carteira de Cobrança / Sicredi"
+    },
+    {
+      "id": "1Zvlcw1e751sHsnhQI0niXmoDmfOz-UG4",
+      "originalFilename": "[Carteira de cobrança | Sicredi] Manual de cobrança CNAB 400",
+      "title": "Manual de cobrança CNAB 400",
+      "topic": "Carteira de cobrança | Sicredi",
+      "displayTitle": "Carteira de cobrança | Sicredi | Manual de cobrança CNAB 400",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1Zvlcw1e751sHsnhQI0niXmoDmfOz-UG4/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | sicredi] manual de cobranca cnab 400 manual de cobranca cnab 400 carteira de cobranca | sicredi  financeiro / carteira de cobranca / sicredi",
+      "folderId": "1_ztiVlad3thL5Ru1xEJWncWZY4IriGZb",
+      "folderPath": "Financeiro / Carteira de Cobrança / Sicredi"
+    },
+    {
+      "id": "15Sbsb5JRdF_7Y9NMam5O0DDg8Xqv81A9",
+      "originalFilename": "[Carteira de cobrança | Widepay] Como gerar token no Widepay",
+      "title": "Como gerar token no Widepay",
+      "topic": "Carteira de cobrança | Widepay",
+      "displayTitle": "Carteira de cobrança | Widepay | Como gerar token no Widepay",
+      "hasSubject": true,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/15Sbsb5JRdF_7Y9NMam5O0DDg8Xqv81A9/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "[carteira de cobranca | widepay] como gerar token no widepay como gerar token no widepay carteira de cobranca | widepay  financeiro / carteira de cobranca / widepay",
+      "folderId": "1c4hVIYhufYohjK45pdM_RbLKHe-CmGoP",
+      "folderPath": "Financeiro / Carteira de Cobrança / Widepay"
+    },
+    {
+      "id": "1FvTaVymAI_UrfwlZamU72w06K8X8yq60",
+      "originalFilename": "layout-cnab-240.xlsm",
+      "title": "layout-cnab-240.xlsm",
+      "topic": "Financeiro",
+      "displayTitle": "layout-cnab-240.xlsm",
+      "hasSubject": false,
+      "dateInFilename": null,
+      "format": null,
+      "url": "https://drive.google.com/file/d/1FvTaVymAI_UrfwlZamU72w06K8X8yq60/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "layout-cnab-240.xlsm layout-cnab-240.xlsm financeiro  financeiro / manuais bancos / sicoob",
+      "folderId": "1qpOgiOLDjK2pZvcrn8aPiZPRSjQSrb8i",
+      "folderPath": "Financeiro / Manuais Bancos / Sicoob"
+    },
+    {
       "id": "12OXJjr4ADjVKN1eTs9RKM-Xat7yJu-uP",
       "originalFilename": "Como criar a etiqueta da Anatel por meio do código fonte.webm",
       "title": "Como criar a etiqueta da Anatel por meio do código fonte",
@@ -4360,7 +4495,7 @@
       "folderPath": "Financeiro / Biblioteca de vídeos do Cadu / Modelo de contrato e termo / Etiqueta Anatel"
     }
   ],
-  "itemCount": 290,
+  "itemCount": 299,
   "folders": [
     {
       "folderId": "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC",
@@ -4401,6 +4536,10 @@
     {
       "folderId": "1FVyYp_rAwAuatjwxXoo5IEOkoSJHEo9D",
       "path": "Financeiro / Geração de financeiro"
+    },
+    {
+      "folderId": "1AiEUc8aSze3gqg0DJaMM5YUaXA7sJ-LV",
+      "path": "Financeiro / Manuais Bancos"
     },
     {
       "folderId": "1iy91Si7XGnN4tUSk4_PzoKAnx2ljVlV8",
@@ -4491,6 +4630,126 @@
       "path": "Financeiro / Biblioteca de vídeos do Cadu / Renegociação de Boletos"
     },
     {
+      "folderId": "1scNZ9SiiAVOLevF5ld-h7edueqwxZjGG",
+      "path": "Financeiro / Carteira de Cobrança / Asaas"
+    },
+    {
+      "folderId": "10HsF8ROYeGoXjerArJWhAyYGrLuMmPku",
+      "path": "Financeiro / Carteira de Cobrança / Banco do Brasil"
+    },
+    {
+      "folderId": "17Np1m4deevKBCEqkhnGBT1U2uR6D6cNR",
+      "path": "Financeiro / Carteira de Cobrança / Bradesco"
+    },
+    {
+      "folderId": "10pd4zK1AXf6D8EosJ5dPBwhojEEiyfwj",
+      "path": "Financeiro / Carteira de Cobrança / Cel Payments"
+    },
+    {
+      "folderId": "1WXyOXT1UqT2rQ29IlOhJOiwEwgZiyTua",
+      "path": "Financeiro / Carteira de Cobrança / Cielo"
+    },
+    {
+      "folderId": "14BlwnxpI8gaJbgYyFS_IZk3KIA7WkwRD",
+      "path": "Financeiro / Carteira de Cobrança / EFÍ"
+    },
+    {
+      "folderId": "1isC2pjlP86LyiWFhw7scgD1U5GbIFEbL",
+      "path": "Financeiro / Carteira de Cobrança / Iugu"
+    },
+    {
+      "folderId": "1TvwGPLshRLJijXHwHldZJb-7UxVCP_PA",
+      "path": "Financeiro / Carteira de Cobrança / Modobank"
+    },
+    {
+      "folderId": "1GKFNSHUvBiISwSlTeND__JWDTQ5KLJsO",
+      "path": "Financeiro / Carteira de Cobrança / QI Tech"
+    },
+    {
+      "folderId": "1tr2SjORD5ivqitrqUEjWTIuHEvRnqXxL",
+      "path": "Financeiro / Carteira de Cobrança / Santander"
+    },
+    {
+      "folderId": "1k8qS9lkTFAnLszFlVmR1qkMRbtDScixg",
+      "path": "Financeiro / Carteira de Cobrança / Sicoob"
+    },
+    {
+      "folderId": "1_ztiVlad3thL5Ru1xEJWncWZY4IriGZb",
+      "path": "Financeiro / Carteira de Cobrança / Sicredi"
+    },
+    {
+      "folderId": "1c4hVIYhufYohjK45pdM_RbLKHe-CmGoP",
+      "path": "Financeiro / Carteira de Cobrança / Widepay"
+    },
+    {
+      "folderId": "1XWy5usmEdaGsKrT0ySgl874LQgQOgsW0",
+      "path": "Financeiro / Manuais Bancos / Ailos"
+    },
+    {
+      "folderId": "12oFtYkZ5XhKB7W8Urw_LvsE91cbn_Li8",
+      "path": "Financeiro / Manuais Bancos / Banco do Brasil"
+    },
+    {
+      "folderId": "12ugxZjbEAcIEltxzV8ewCW5C-G8KaqRU",
+      "path": "Financeiro / Manuais Bancos / Banestes"
+    },
+    {
+      "folderId": "1N05uHdUu0RvLcX8qy8Y-EqPV-YD9bVH2",
+      "path": "Financeiro / Manuais Bancos / Banrisul"
+    },
+    {
+      "folderId": "1CZslMceNEURfbMQ_STnUSWjLgqOxrjS1",
+      "path": "Financeiro / Manuais Bancos / Bradesco"
+    },
+    {
+      "folderId": "17HQs2kWpL9uBgxORM3_vPD_a1MJkBLS3",
+      "path": "Financeiro / Manuais Bancos / Bradesco API"
+    },
+    {
+      "folderId": "1pzI9wOG9hDbe6prDE7HescoC74bxNDL0",
+      "path": "Financeiro / Manuais Bancos / Caixa"
+    },
+    {
+      "folderId": "11W2m0k-cOUgLCLZ9cMJQFDM9nbKkuP1d",
+      "path": "Financeiro / Manuais Bancos / Débito em conta"
+    },
+    {
+      "folderId": "1Zul-UxiqmC4MMGATlTnY4vfrI_lw9Jl2",
+      "path": "Financeiro / Manuais Bancos / Itaú"
+    },
+    {
+      "folderId": "1TkR_ifGZvpdQ9MK8B8MKgkH93VlvJScr",
+      "path": "Financeiro / Manuais Bancos / Nordeste"
+    },
+    {
+      "folderId": "1jheonaQo3FTE56e294VuiLwSGlQxVGlI",
+      "path": "Financeiro / Manuais Bancos / QI Tech"
+    },
+    {
+      "folderId": "1G-Lvd4_orUcysz0ASqr75u3Bhmzpkmdv",
+      "path": "Financeiro / Manuais Bancos / Safra"
+    },
+    {
+      "folderId": "1Xp5HJ-FwaGW2j8BjNmS5n5FLknQrUtuh",
+      "path": "Financeiro / Manuais Bancos / Santander"
+    },
+    {
+      "folderId": "1qpOgiOLDjK2pZvcrn8aPiZPRSjQSrb8i",
+      "path": "Financeiro / Manuais Bancos / Sicoob"
+    },
+    {
+      "folderId": "1RockZ5TNhtyMwzBJ9kLB0Estvl-E07f2",
+      "path": "Financeiro / Manuais Bancos / Sicredi"
+    },
+    {
+      "folderId": "1wnXAPoQ3RCRGgy8HXXpOSiv7KQn0eDJR",
+      "path": "Financeiro / Manuais Bancos / Unicred"
+    },
+    {
+      "folderId": "1_HrqSl7BkVEtCUoAvDh9u0loBaKgM0QU",
+      "path": "Financeiro / Manuais Bancos / Uniprime"
+    },
+    {
       "folderId": "1PNppshytvd-qH7rFuBatqh4YoLHTLF6J",
       "path": "Financeiro / Biblioteca de vídeos do Cadu / Modelo de contrato e termo / Etiqueta Anatel"
     }
@@ -4498,5 +4757,6 @@
   "ignoredFolders": [],
   "metadataNotes": [
     "Títulos, assuntos e datas extraídos dos nomes dos arquivos. Vídeos não assistidos."
-  ]
+  ],
+  "titleOverrides": {}
 }

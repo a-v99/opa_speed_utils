@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "areaId": "fiscal",
-  "snapshotDate": "2026-10-08",
+  "snapshotDate": "2026-11-19",
   "source": {
     "name": "2026 Fiscal - Speed Videos Suporte",
     "folderId": "19eincFNoNqrJajk3ez8Pn-_-8mBg0fZ8",
@@ -81,6 +81,21 @@
       "url": "https://drive.google.com/file/d/16ZXol5nWvDHK-7KIntgrXzSznBuhuHxC/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "como configurar informacoes complementares no sistema.mp4 como configurar informacoes complementares no sistema informacoes complementares  fiscal",
+      "folderId": "19eincFNoNqrJajk3ez8Pn-_-8mBg0fZ8",
+      "folderPath": "Fiscal"
+    },
+    {
+      "id": "1WJO35Ovd4xEzsBUc4CvoKcKkKD-inJ1t",
+      "originalFilename": "Relatorio de SCM da nota 62 (via query builder).mkv",
+      "title": "Relatorio de SCM da nota 62 (via query builder)",
+      "topic": "Fiscal",
+      "displayTitle": "Relatorio de SCM da nota 62 (via query builder)",
+      "hasSubject": false,
+      "dateInFilename": null,
+      "format": "mkv",
+      "url": "https://drive.google.com/file/d/1WJO35Ovd4xEzsBUc4CvoKcKkKD-inJ1t/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "relatorio de scm da nota 62 (via query builder).mkv relatorio de scm da nota 62 (via query builder) fiscal  fiscal",
       "folderId": "19eincFNoNqrJajk3ez8Pn-_-8mBg0fZ8",
       "folderPath": "Fiscal"
     },
@@ -1150,7 +1165,7 @@
       "folderPath": "Fiscal"
     }
   ],
-  "itemCount": 76,
+  "itemCount": 77,
   "folders": [
     {
       "folderId": "19eincFNoNqrJajk3ez8Pn-_-8mBg0fZ8",
@@ -1161,10 +1176,12 @@
     {
       "folderId": "1m_oGpBsukH1ZT8tnfNeIO0GdcMp3_jho",
       "name": "Fora do contexto REVISAR ou REGRAVAR - Fiscal",
+      "url": "https://drive.google.com/drive/folders/1m_oGpBsukH1ZT8tnfNeIO0GdcMp3_jho",
       "path": "Fiscal / Fora do contexto REVISAR ou REGRAVAR - Fiscal"
     }
   ],
   "metadataNotes": [
     "Títulos, assuntos e datas extraídos dos nomes dos arquivos. Vídeos não assistidos."
-  ]
+  ],
+  "titleOverrides": {}
 }

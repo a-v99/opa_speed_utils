@@ -1,13 +1,75 @@
 {
   "manifest_version": 3,
-  "name": "Opa! — Speed Vídeos",
-  "version": "0.8.6",
-  "minimum_chrome_version": "106",
-  "description": "Pesquise Speed Vídeos por setor, adicione pastas públicas pessoais do Drive e insira os links no rascunho do atendimento.",
-  "permissions": ["storage", "scripting", "clipboardWrite"],
-  "host_permissions": ["https://suporte.ixcsoft.com.br/*"],
-  "optional_host_permissions": ["https://drive.google.com/*"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_popup": "popup.html", "default_title": "Speed Vídeos" },
-  "options_page": "options.html"
+  "name": "Opa! Speed Utils",
+  "version": "1.5.4",
+  "minimum_chrome_version": "114",
+  "description": "Vídeos, pendências e organização da fila no Opa! Suite, com templates de texto para os sites do navegador.",
+  "permissions": [
+    "storage",
+    "scripting",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://suporte.ixcsoft.com.br/*"
+  ],
+  "optional_host_permissions": [
+    "https://drive.google.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Opa! Speed Utils",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://suporte.ixcsoft.com.br/*"],
+      "js": ["externa/bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://suporte.ixcsoft.com.br/*"],
+      "js": ["externa/observe.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://suporte.ixcsoft.com.br/*"
+      ],
+      "js": [
+        "layout.js",
+        "pendencias/settings.js",
+        "pendencias/content.js",
+        "organization/core.js",
+        "organization/content.js",
+        "atendimento/content.js"
+      ],
+      "css": [
+        "pendencias/content.css",
+        "organization/content.css",
+        "atendimento/content.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["templates/core.js", "templates/editor.js", "templates/content.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }

@@ -1,6 +1,12 @@
 (() => {
   "use strict";
   const core = SpeedVideosCore;
+  const fiscalLinks = [
+    { label: "Link PowerBI NFS-e", url: "https://app.powerbi.com/view?r=eyJrIjoiNGQ4YTcxNmMtMzdhNC00Mzc5LTllM2EtMjY1MTM3NWQyZDgyIiwidCI6IjZmNDlhYTQzLTgyMmEtNGMyMC05NjcwLWRiNzcwMGJmMWViMCJ9&pageName=608609c2e0a53d7a3c6e" },
+    { label: "Link Portal NFCom", url: "https://dfe-portal.svrs.rs.gov.br/Nfcom" },
+    { label: "Link Consulta NF-e", url: "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g=" },
+    { label: "Link Cadastro Centralizado de Contribuintes — CCC", url: "https://dfe-portal.svrs.rs.gov.br/NFE/CCC" }
+  ];
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -91,7 +97,29 @@
     const app = el("section", "sv-app");
     const header = el("header", "sv-header");
     const subtitle = el("div", "sv-subtitle");
-    const heading = el("div"); heading.append(el("h2", "sv-title", "Speed Vídeos"), subtitle);
+    const heading = el("div");
+    const titleRow = el("div", "sv-title-row");
+    const usefulLinks = el("details", "sv-useful-links");
+    const usefulSummary = el("summary", "sv-btn sv-useful-toggle", "Links úteis");
+    usefulSummary.title = "Copiar links úteis do Fiscal";
+    const usefulList = el("ul", "sv-useful-list");
+    for (const link of fiscalLinks) {
+      const row = el("li");
+      const copy = el("button", "sv-btn sv-useful-copy", link.label); copy.type = "button";
+      copy.addEventListener("click", () => {
+        if (copy.disabled) return;
+        action(copy, async () => {
+          const copying = copyText(link.url);
+          closeMenu(true);
+          await copying;
+          if (!destroyed) status("Link copiado.");
+        });
+      });
+      row.append(copy); usefulList.append(row);
+    }
+    usefulLinks.append(usefulSummary, usefulList);
+    titleRow.append(el("h2", "sv-title", "Speed Vídeos"), usefulLinks);
+    heading.append(titleRow, subtitle);
     const headerActions = el("div", "sv-header-actions");
     header.append(heading, headerActions);
     const refresh = el("button", "sv-btn sv-refresh", "Atualizar"); refresh.type = "button";
@@ -179,7 +207,15 @@
     favoriteLabel.append(favoriteOnly, document.createTextNode("Favoritos"));
     filters.append(favoriteLabel);
     const messageLabel = el("label", "sv-check");
-    const includeTitle = el("input"); includeTitle.type = "checkbox"; includeTitle.checked = true;
+    let savedIncludeTitle = state.includeTitle !== false;
+    const includeTitle = el("input"); includeTitle.type = "checkbox"; includeTitle.checked = savedIncludeTitle;
+    includeTitle.addEventListener("change", () => action(includeTitle, async () => {
+      try { await send({ type: "SV_SET_INCLUDE_TITLE", includeTitle: includeTitle.checked }); }
+      catch (error) {
+        includeTitle.checked = savedIncludeTitle;
+        throw error;
+      }
+    }));
     messageLabel.append(includeTitle, document.createTextNode("Incluir mensagem e título ao inserir"));
     headerActions.prepend(areaSwitch);
     controls.append(input, filters, messageLabel);
@@ -188,8 +224,22 @@
     const feedback = el("p", "sv-status"); feedback.setAttribute("role", "status");
     app.append(header, personal, controls, counter, list, feedback); container.append(app);
     function status(message, error = false) { feedback.textContent = message; feedback.dataset.error = String(error); }
+    function closeMenu(restoreFocus = false) {
+      if (!usefulLinks.open) return false;
+      usefulLinks.open = false;
+      if (restoreFocus && !usefulLinks.hidden) usefulSummary.focus();
+      return true;
+    }
+    function outsideMenu(event) {
+      if (!event.composedPath().includes(usefulLinks)) closeMenu();
+    }
+    app.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && closeMenu(true)) { event.preventDefault(); event.stopPropagation(); }
+    });
     function areaControls() {
       const area = selectedArea();
+      usefulLinks.hidden = area.id !== "fiscal";
+      if (usefulLinks.hidden) closeMenu();
       subtitle.textContent = area.subtitle; input.placeholder = area.placeholder;
       const sectors = el("optgroup"); sectors.label = "Setores do suporte";
       for (const sector of core.areas) sectors.append(new Option(sector.label, sector.id));
@@ -270,12 +320,23 @@
     areaControls(); render();
     status(state.opaOrigin ? "Escolha um vídeo para inserir ou copiar." : "Ative a integração com o Opa! em Opções para inserir no chat.");
     function changed(values, area) {
-      if (area !== "local" || destroyed || !(values.favorites || values.catalog || values.catalogs || values.activeArea || values.personalFolders || values.opaOrigin || values.introduction || values.videoTitles)) return;
+      if (area !== "local" || destroyed) return;
+      if (values.includeTitle) {
+        savedIncludeTitle = values.includeTitle.newValue !== false;
+        includeTitle.checked = savedIncludeTitle;
+      }
+      if (!(values.favorites || values.catalog || values.catalogs || values.activeArea || values.personalFolders || values.opaOrigin || values.introduction || values.videoTitles)) return;
       send({ type: "SV_STATE" }).then((result) => applyState(result.state)).catch((error) => status(error.message, true));
     }
     chrome.storage.onChanged.addListener(changed);
-    return { focus: () => input.focus(), status,
-      destroy: () => { destroyed = true; chrome.storage.onChanged.removeListener(changed); app.remove(); } };
+    document.addEventListener("pointerdown", outsideMenu, true);
+    return { searchInput: input, focus: () => input.focus(), status, closeMenu,
+      destroy: () => {
+        destroyed = true;
+        chrome.storage.onChanged.removeListener(changed);
+        document.removeEventListener("pointerdown", outsideMenu, true);
+        app.remove();
+      } };
   }
   globalThis.SpeedVideosView = { mount, send, copyText, readCatalogTree, refreshCatalogs, addPersonalFolder };
 })();

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "areaId": "estoque",
-  "snapshotDate": "2026-10-08",
+  "snapshotDate": "2026-11-19",
   "source": {
     "name": "Conf. Ordens de Serviço / Atendimentos / Processos",
     "folderId": "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp",
@@ -2789,6 +2789,7 @@
     {
       "folderId": "1_zA8oxFSioUJ5iBs8FEqgXdDgFMp8ExW",
       "name": "Fora do contexto REVISAR ou REGRAVAR - O.S",
+      "url": "https://drive.google.com/drive/folders/1_zA8oxFSioUJ5iBs8FEqgXdDgFMp8ExW",
       "path": "Estoque / Fora do contexto REVISAR ou REGRAVAR - O.S"
     }
   ],

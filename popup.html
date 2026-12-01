@@ -1,4 +1,44 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Speed Vídeos</title>
-<link rel="stylesheet" href="view.css"><link rel="stylesheet" href="popup.css"></head>
-<body><main id="app"></main><script src="core.js"></script><script src="view.js"></script><script src="popup.js"></script></body></html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Opa! Speed Utils</title>
+<link rel="stylesheet" href="view.css"><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="templates/popup.css"></head>
+<body>
+<header class="utils-header"><img class="utils-mark" src="icons/icon-48.png" alt=""><div><h1>Opa! Speed Utils</h1><p>Suas ferramentas de atendimento</p></div><button id="utils-options" type="button">Opções</button></header>
+<nav class="utils-nav" aria-label="Ferramentas">
+  <button id="tab-videos" type="button" aria-controls="app" aria-pressed="true">Vídeos</button>
+  <button id="tab-todos" type="button" aria-controls="todo-summary" aria-pressed="false">Pendências</button>
+  <button id="tab-external" type="button" aria-controls="external-summary" aria-pressed="false">Pendência externa</button>
+  <button id="tab-queue" type="button" aria-controls="queue-summary" aria-pressed="false">Fila</button>
+  <button id="tab-mensagens" type="button" aria-controls="templates-summary" aria-pressed="false">Mensagens</button>
+</nav>
+<main id="app"></main>
+<section id="todo-summary" aria-label="Resumo de pendências" hidden>
+  <div class="todo-summary-heading"><div><h2>Seus atendimentos</h2><p id="todo-summary-count" role="status">Carregando…</p></div><a href="https://suporte.ixcsoft.com.br" target="_blank" rel="noopener noreferrer">Abrir Opa!</a></div>
+  <label class="todo-summary-filter"><input id="show-completed" type="checkbox"> Mostrar concluídas</label>
+  <p id="todo-summary-error" role="alert" hidden></p><div id="todo-summary-list"></div>
+</section>
+<section id="external-summary" aria-labelledby="external-heading" hidden>
+  <div class="todo-summary-heading">
+    <h2 id="external-heading">Pendência externa</h2>
+    <a href="https://suporte.ixcsoft.com.br" target="_blank" rel="noopener noreferrer">Abrir Opa!</a>
+  </div>
+  <p id="external-status" role="status" aria-live="polite">Buscando atendimentos…</p>
+  <div id="external-list"></div>
+  <p id="external-copy" class="external-copy-feedback" role="status"></p>
+</section>
+<section id="queue-summary" aria-label="Organização da fila" hidden>
+  <h2>Organização da fila</h2><p>Ajuste rápido dos recursos em Meus atendimentos.</p>
+  <label class="queue-quick-option"><input id="queue-quick-grouping" type="checkbox"><span>Agrupar atendimentos<small>3 ou mais, 2, 1 e sem pendências.</small></span></label>
+  <label class="queue-quick-option"><input id="queue-quick-sort" type="checkbox"><span>Organizar cartões<small>Prioridades, mensagens novas e inatividade.</small></span></label>
+  <label class="queue-quick-option"><input id="queue-quick-alerts" type="checkbox"><span>Alerta visual de inatividade<small>Sinalizar atendimentos parados na fila.</small></span></label>
+  <p id="queue-quick-status" role="status">Carregando…</p>
+  <button id="queue-open-options" type="button">Personalizar grupos e prioridades</button>
+  <p class="queue-quick-note">Para centralizar a organização aqui, desative a OpaAlert e recarregue o Opa!.</p>
+</section>
+<section id="templates-summary" aria-label="Templates de mensagem" hidden>
+  <div class="templates-quick-heading"><h2>Mensagens prontas</h2><button id="templates-quick-manage" type="button">Gerenciar</button></div>
+  <input id="templates-quick-search" type="search" placeholder="Buscar nome, comando ou texto" aria-label="Buscar template">
+  <p id="templates-quick-status" role="status">Carregando…</p><div id="templates-quick-list"></div>
+  <pre id="templates-quick-preview">Selecione um template para visualizar a mensagem.</pre><button id="templates-quick-copy" type="button" disabled>Copiar texto</button>
+  <p class="templates-quick-note">Digite o comando em um campo de texto ou editor compatível dos sites para expandir a mensagem. Use Gerenciar para criar ou editar os templates.</p>
+</section>
+<script src="core.js"></script><script src="view.js"></script><script src="popup.js"></script><script src="utils-popup.js"></script><script src="externa/popup.js"></script><script src="organization/core.js"></script><script src="organization/popup.js"></script><script src="templates/core.js"></script><script src="templates/popup.js"></script></body></html>

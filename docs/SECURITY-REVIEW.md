@@ -1,105 +1,51 @@
-# Revisão de segurança — Opa! Speed Vídeos
+# Revisão técnica — Opa! Speed Utils 1.2.3
 
-Este documento descreve o código da versão **0.8.6** para facilitar a revisão da extensão. Não representa homologação ou aprovação da IXCSoft.
+## Acesso
 
-## Escopo
+O manifesto usa Manifest V3. O acesso da integração de atendimentos é `https://suporte.ixcsoft.com.br/*`. Os scripts isolados de templates são declarados separadamente para sites HTTP/HTTPS e seus frames compatíveis, inclusive about:blank de um site autorizado. Isso amplia o acesso aos sites em relação à versão 1.2.0. A consulta a `https://drive.google.com/*` é opcional e solicitada ao atualizar/adicionar uma pasta pública.
 
-A extensão consulta listagens públicas de vídeos, oferece busca local e insere o link escolhido no rascunho do Opa! Suite. Não utiliza a API do Opa! nem implementa login corporativo ou OAuth do Google.
+As permissões são storage (dados locais), scripting (integração dos vídeos) e clipboardWrite (cópia de links). As pendências usam scripts declarados para o mesmo endereço do Opa!.
 
-O usuário confirma o envio no próprio Opa!. O adaptador não dispara Enter, não clica no botão de envio e não executa uma chamada de envio de mensagem.
+## Dados e mensagens
 
-O projeto está em [https://github.com/a-v99/opa_speed_videos](https://github.com/a-v99/opa_speed_videos). A versão de instalação usa o mesmo código da raiz do repositório, sem minificação ou código gerado.
+As gravações de vídeos, pendências, fila e templates compartilham a fila serial do serviço em segundo plano. As tarefas são indexadas por ID do atendimento, com prefixo próprio. A importação de templates aceita o formato JSON da Speed Utils, validando o arquivo antes da gravação.
 
-## Arquivos em execução
+Mensagens dos módulos verificam a identidade da extensão e o contexto de origem. As alterações de configurações exigem uma página da extensão. Alterações das tarefas também aceitam o quadro principal de um atendimento no domínio autorizado.
 
-| Arquivo | O que faz | Pontos a revisar |
-| --- | --- | --- |
-| `manifest.json` | Declara páginas, worker e permissões. | Origens permitidas e ausência de permissão para todos os sites. |
-| `background.js` | Registra o adaptador, lê/grava estado, migra catálogos e consulta o Drive. | Validação de remetentes, controle das subpastas, limites e uso de `credentials: "omit"`. |
-| `core.js` | Valida URLs e catálogos; extrai títulos, pastas e arquivos da listagem; busca e monta a mensagem. | Restrições de URL, exclusões e análise do HTML remoto somente como dados. |
-| `content.js` | Encontra o editor do atendimento, cria o botão/painel e acrescenta texto. | Origem exata, seletor do editor, detecção de troca de atendimento, preservação do rascunho e ausência de envio automático. |
-| `view.js` | Pesquisa, favoritos, atualização e gestão das pastas pessoais. | Inserção de títulos como texto, validação das ações e destino dos links. |
-| `popup.js` | Abre a busca pelo ícone; solicita inserção na aba ativa do Opa!. | Restrição da aba ao domínio do suporte. |
-| `options.js` | Preferências, ativação/desativação, prévia e atualização individual. | Escrita das preferências e solicitações de acesso iniciadas por ação do usuário. |
-| `popup.html`, `options.html` e arquivos CSS | Páginas e estilos locais. | Scripts carregados por arquivo local; link do GitHub aberto apenas por clique. |
-| `catalog*.json` | Catálogos iniciais. | Dados: nomes, identificadores, caminhos e links de arquivos públicos; sem conteúdo dos vídeos. |
+Rótulos de tarefas e tags são renderizados com textContent; listas e valores são validados antes das gravações. O módulo de vídeos mantém a validação de catálogos, URLs, pastas e títulos existente no Speed Vídeos.
 
-## Permissões
+## Comportamento no atendimento
 
-| Permissão | Uso |
-| --- | --- |
-| `storage` | Preferências, favoritos, catálogos, pastas pessoais, seleção e datas de atualização no perfil local. |
-| `scripting` | Registrar/injetar o adaptador no endereço fixo do Opa!. |
-| `clipboardWrite` | Copiar o link escolhido, após ação do usuário. |
-| `https://suporte.ixcsoft.com.br/*` | Integração visual com o chat; o código verifica também protocolo e origem exata. |
-| `https://drive.google.com/*`, opcional | Consulta das listagens públicas, solicitada ao atualizar ou adicionar uma pasta. |
+A inserção de vídeos escreve texto simples no rascunho. A extensão não envia mensagens automaticamente. As tarefas não são gravadas na API do Opa!: seus dados ficam no perfil do navegador.
 
-O link do GitHub não exige permissão adicional: é um link comum em `options.html`, com `target="_blank"` e `rel="noopener noreferrer"`. O código não consulta a API do GitHub.
+A ocultação das tags nativas depende da presença das etiquetas de tarefas apenas no cartão correspondente. Desativar o recurso ou concluir todas as tarefas remove essas etiquetas e restaura a exibição das tags.
 
-## Dados utilizados
+Os scripts não carregam bibliotecas remotas. As dependências npm são exclusivas dos testes e não são necessárias para usar a extensão.
 
-| Dado | Origem e tratamento |
-| --- | --- |
-| Nomes, IDs e links dos vídeos | JSON incluído na extensão e visualização pública do Drive. São pesquisados localmente. |
-| Pastas pessoais | Link e nome informados pelo usuário; catálogo salvo neste perfil. Remover retira os dados locais e não altera o Drive. |
-| Favoritos e área selecionada | Identificadores salvos em `chrome.storage.local`. |
-| Mensagem personalizada | Texto informado nas opções, salvo localmente e usado para compor o rascunho. |
-| Títulos individuais | Mapa `videoTitles` em `chrome.storage.local`, por ID do vídeo. Tem prioridade na apresentação, busca e composição da mensagem, sem alterar arquivos do Drive. |
-| Rascunho do atendimento | O adaptador lê o campo `#input_envio_msg` para acrescentar o texto no final e preservar o conteúdo existente. |
-| Aba ativa | Usada para localizar um atendimento na origem permitida ao inserir pelo popup. |
+## Organização da fila
 
-O código não percorre o histórico de mensagens nem envia dados de clientes para um servidor próprio. Não há telemetria implementada, credenciais embutidas ou armazenamento de tokens.
+O novo módulo usa apenas o domínio já autorizado e storage.local; não adiciona permissões. Nomes de grupos e itens são inseridos como texto. As gravações de configuração são aceitas somente de páginas da extensão. Mapeamentos de tempo e recolhimento de grupos também aceitam o contexto principal do Opa! autorizado, verificando ID da extensão, origem e frame.
 
-## Consulta ao Drive
+O mapa de atividade contém ID do atendimento, horário da última mensagem carregada, horário de observação, assinatura curta da indicação de mensagem não lida e estado de atualização. Não copia nomes ou textos das mensagens. As gravações usam a fila serial compartilhada, validam timestamps/IDs e limitam o mapa a 1.000 entradas atualizadas nos últimos 30 dias.
 
-As requisições explícitas de consulta externa feitas pelo worker usam:
+Os cartões originais permanecem nos seus nós nativos. O agrupamento aplica ordem e visibilidade por CSS e acrescenta cabeçalhos; ao sair de Meus atendimentos ou desligar o recurso, restaura os estilos controlados pelo módulo. Mudanças de ordem feitas pelo Opa! são consideradas antes da restauração. A extensão não usa endpoints da API do Opa!, não envia mensagens e não altera a distribuição dos atendimentos.
 
-```text
-https://drive.google.com/embeddedfolderview?id=ID_DA_PASTA#list
-```
+O mapeamento confere a identificação da lateral e o protocolo carregado e evita usar mensagens antigas durante a troca de atendimento. Horários desconhecidos ou identificados como desatualizados ficam sem alerta de inatividade até o carregamento de uma mensagem mais recente.
 
-O `fetch` usa `credentials: "omit"`, `cache: "no-store"` e timeout de 20 segundos. A listagem é analisada para extrair dados dos links; o HTML recebido não é colocado no painel.
+A troca entre Meus atendimentos e Meus departamentos restaura os estilos da extensão na fase de captura do clique, antes do filtro nativo. Não impede nem substitui os eventos do Opa!. A abertura explícita dos subgrupos usa uma chave local adicional, sem migração ou remoção de tarefas.
 
-Títulos são apresentados por `textContent` e `createTextNode`. A mensagem é composta em uma única linha, com espaços entre o prefixo e o título e ` - ` entre o título e o link. Na inserção, o adaptador usa o comando nativo `insertText`, com um nó de texto inserido por `Range` como alternativa. Não insere elementos, estilos ou HTML na mensagem. Títulos e mensagens não são interpretados como código.
+Salvar a organização também cria as tags prontas que faltam para as prioridades configuradas. A operação valida a lista existente, preserva seus IDs, compara nomes sem distinguir maiúsculas/acentos e verifica o limite antes de gravar configurações e tags na mesma chamada storage.local.set. Remover uma prioridade não exclui a tag nem as tarefas existentes. Novas prioridades entram na lista permitida quando o filtro está em Considerar somente.
 
-Os links **Abrir vídeo** e o link do repositório abrem a página de destino no navegador, por ação do usuário. Os serviços de destino têm seus próprios comportamentos de rede e compartilhamento.
+Os campos Horas e Minutos são convertidos para a duração já utilizada pelo organizador, validando inteiros, minutos de 0 a 59 e o total entre 1 minuto e 7 dias. Os novos padrões são 12 horas, Considerar somente, grupo 3+ pendências e ordenação por inatividade desligada. Um marcador de padrões evita reaplicar a conversão de valores legados às escolhas explícitas salvas nesta versão.
 
-As pastas privadas não são consultadas usando a sessão corporativa. O catálogo anterior é mantido se a consulta de uma pasta necessária falhar.
+A versão 1.2.3 remove as regras que pintavam o fundo e a faixa lateral dos cartões por inatividade ou horário não mapeado. Os estados e o cálculo do alerta continuam iguais; somente a mensagem recebe estilo próprio. Nenhuma regra de redefinição de fundo/sombra/filtro é aplicada ao cartão, preservando as personalizações de outras extensões.
 
-## Validações e limites
+## Templates
 
-- Somente URLs HTTPS de arquivos e pastas do Google Drive no formato aceito.
-- Rejeição de credenciais na URL, outros hosts, portas alternativas, registros inválidos e IDs duplicados.
-- Pastas com nomes contendo **fora de contexto**, **fora do contexto** ou **regravar** são ignoradas junto com seus descendentes.
-- Subpastas precisam ser descobertas durante a mesma consulta; a autorização interna expira em dez minutos.
-- Limites por catálogo: 100 pastas, 5.000 vídeos e resposta de até 4.000.000 caracteres.
-- Até 20 pastas pessoais, mensagem personalizada de até 2.000 caracteres e inserção de até 10.000 caracteres.
-- Gravações de estado serializadas para preservar alterações simultâneas.
-- Ações do worker limitadas às páginas da extensão ou ao frame principal do Opa! permitido.
-- Configuração da origem e da mensagem personalizada alterável somente pelas páginas da extensão.
-- Títulos individuais de 1 a 500 caracteres, com limite de 5.000 personalizações no perfil. Salvar e restaurar títulos só são permitidos a páginas da extensão; chamadas da página do Opa! são rejeitadas.
-- As correções incluídas nos catálogos são reaplicadas pelo ID a cada atualização. Títulos individuais ficam separados dos catálogos e não são perdidos numa sincronização.
-- Datas de nomes são aceitas apenas quando formam uma data válida em dia/mês/ano. Marcações de descarte são filtradas sem excluir tutoriais sobre operações de exclusão.
+Os templates usam chaves locais por ID e mantêm nome, comando, texto, ativação e revisão. O módulo amplia o alcance dos seus scripts para os sites HTTP/HTTPS, sem ampliar os scripts de atendimentos. Operações de cadastro, edição, exclusão, configurações e importação exigem uma página da própria extensão e passam pela fila serial compartilhada. Um script de conteúdo de outro site continua sem autorização para essas operações de gerenciamento.
 
-## Desenvolvimento e distribuição
+As verificações de prefixo são simétricas e consideram também templates desativados. Duas gravações simultâneas não podem criar comandos conflitantes. A revisão esperada impede sobrescrever ou remover um registro alterado em outra janela. Importações validam os dados antes de escrever e preservam os comandos já existentes.
 
-`jsdom` e suas dependências são utilizados somente pelos testes. O lockfile registra versões, origem e integridade. Execute `npm ci --ignore-scripts` para instalar essas dependências.
+A expansão opera no campo editável visível em que o usuário está digitando. Inclui campos com cursor acessível, frames e componentes com Shadow DOM aberto. Quando o navegador expõe apenas o valor inteiro, a expansão exige que o campo contenha apenas o comando e testa o texto em um elemento separado antes de inserir. O conteúdo é texto literal. Na inserção nativa de quebras de linha, os caracteres HTML são escapados antes de inserir somente texto e BR. Em campos de uma linha, as quebras viram espaços. Não são executados HTML, scripts ou campos dinâmicos do template.
 
-`tests/fixtures/drive/` contém cópias sanitizadas de listagens públicas de 08/10/2026, reduzidas a títulos e links. Não contém o HTML do atendimento, imagens, scripts remotos ou credenciais. A suíte funciona sem consultar o Drive.
-
-`scripts/package.py` usa uma lista explícita dos arquivos que entram no pacote da extensão. O pacote não inclui testes, dependências ou ferramentas de desenvolvimento.
-
-O workflow do GitHub executa verificações, testes e empacotamento em um runner, com permissão de leitura do repositório. Não faz commit, push, publicação ou deploy.
-
-## Verificar localmente
-
-```sh
-npm ci --ignore-scripts
-npm run check
-npm test
-npm run package
-```
-
-Confira também a ativação/desativação no Chrome, os prompts de acesso, a troca de atendimento, a preservação do rascunho e a inserção no editor real. Os testes simulam as APIs e o DOM e não substituem essa validação.
-
-O registro dos testes está em [VERIFICACAO.md](VERIFICACAO.md).
+Não há envio de mensagens, cliques no botão Enviar ou consultas à API do Opa!. O módulo confirma os comandos pendentes sem deixar o Enter de confirmação alcançar o manipulador de envio. Composição de teclado, histórico de desfazer e colagens são tratados separadamente. Nenhum texto de atendimento é armazenado pelo expansor; somente os templates cadastrados pelo usuário são persistidos.

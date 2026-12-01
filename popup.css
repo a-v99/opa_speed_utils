@@ -1,3 +1,55 @@
 html,body { width: 450px; height: 590px; margin: 0; }
-#app { height: 100%; }
+body { display:flex; flex-direction:column; background:#101923; color:#edf3fa; font:13px/1.45 system-ui,sans-serif; }
+#app { flex:1; min-height:0; }
 .sv-app { border-radius: 0; }
+[hidden] { display:none!important; }
+.utils-header { display:flex; align-items:center; gap:10px; padding:14px 16px 12px; }
+.utils-header h1 { font-size:17px; margin:0; letter-spacing:-.4px; }
+.utils-header p { margin:2px 0 0; color:#9fb0c4; font-size:11px; }
+.utils-mark { display:grid; place-items:center; width:35px; height:35px; border-radius:10px; background:#473216; color:#ffe2b1; font-weight:700; font-size:13px; }
+.utils-header button { margin-left:auto; border:1px solid #3c4f62; border-radius:7px; background:transparent; color:#d5e3ef; padding:6px 9px; cursor:pointer; font:inherit; font-size:11px; }
+.utils-nav { display:flex; gap:6px; padding:0 16px 12px; border-bottom:1px solid #304154; }
+.utils-nav button { flex:1 0 auto; border:1px solid transparent; border-radius:7px; background:#1a2838; color:#b2c4d7; padding:8px 6px; cursor:pointer; font:600 11px system-ui,sans-serif; }
+.utils-nav button[aria-pressed="true"] { background:#ffe0af; color:#593300; }
+.utils-header button:focus-visible,.utils-nav button:focus-visible,#todo-summary :focus-visible,#external-summary :focus-visible { outline:2px solid #a9c8ff; outline-offset:2px; }
+#todo-summary { flex:1; min-height:0; overflow-y:auto; padding:16px; }
+.todo-summary-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.todo-summary-heading h2 { font-size:16px; margin:0; }
+.todo-summary-heading p { color:#a6b5c7; font-size:12px; margin:5px 0; }
+.todo-summary-heading a { color:#ffb04c; text-decoration:none; white-space:nowrap; font-size:12px; }
+.todo-summary-filter { display:flex; align-items:center; gap:6px; margin:12px 0; color:#b5c7da; font-size:12px; }
+.todo-summary-filter input,.todo-summary-task input { accent-color:#ff9800; }
+.todo-summary-card { border:1px solid #304154; background:#192534; border-radius:10px; padding:12px; margin:10px 0; }
+.todo-summary-card h3 { margin:0 0 9px; font-size:11px; color:#aec4db; font-weight:500; overflow-wrap:anywhere; }
+.todo-summary-task { display:flex; align-items:flex-start; gap:8px; margin:7px 0; overflow-wrap:anywhere; }
+.todo-summary-task input { margin-top:3px; flex:none; }
+.todo-summary-task input:checked+span { color:#90a2b7; text-decoration:line-through; }
+.todo-summary-empty { color:#a6b5c7; padding:24px 0; }
+#todo-summary-error { color:#ffb4ab; font-size:12px; }
+#external-summary { flex:1; min-height:0; overflow-y:auto; padding:16px; }
+#external-status,.external-copy-feedback { margin:10px 0; color:#a6b5c7; font-size:12px; }
+.external-copy-feedback:empty { display:none; }
+.external-group { margin-top:14px; }
+.external-group h3 { display:flex; align-items:center; gap:7px; margin:0 0 6px; color:#ffbf75; font-size:12px; font-weight:650; }
+.external-group[data-status="marked"] h3 { color:#9be4bb; }
+.external-group[data-status="unknown"] h3 { color:#a6b5c7; }
+.external-group h3 span { border:1px solid #3c4f62; border-radius:9px; padding:0 6px; font-size:11px; }
+.external-ticket { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin:5px 0; padding:8px 10px; border:1px solid #304154; border-radius:8px; background:#192534; color:#edf3fa; text-align:left; font:inherit; cursor:pointer; }
+.external-ticket:hover { border-color:#a96c32; background:#1d2c3b; }
+.external-ticket > span:first-child { min-width:0; }
+.external-client,.external-protocol { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.external-client { font-weight:600; }
+.external-protocol { color:#b5c7da; font-size:11px; }
+.external-reason { display:block; color:#9be4bb; font-size:11px; margin-top:2px; }
+.external-copy-label { flex:none; color:#ffbf75; font-size:11px; }
+#queue-summary { flex:1; min-height:0; overflow-y:auto; padding:18px 16px; }
+#queue-summary h2 { font-size:17px; margin:0 0 5px; }
+#queue-summary > p { color:#a6b5c7; font-size:12px; line-height:1.6; }
+.queue-quick-option { display:flex; align-items:flex-start; gap:10px; padding:14px 12px; margin:10px 0; border:1px solid #304154; border-radius:9px; background:#192534; cursor:pointer; }
+.queue-quick-option input { margin:3px 0 0; accent-color:#ff9800; }
+.queue-quick-option small { display:block; margin-top:4px; color:#a6b5c7; font-size:11px; }
+#queue-open-options { width:100%; padding:10px; margin-top:8px; border:1px solid #bd8038; border-radius:8px; background:#ffe0af; color:#593300; cursor:pointer; font:600 12px system-ui,sans-serif; }
+#queue-summary .queue-quick-note { font-size:11px; }
+#queue-quick-status[data-error="true"] { color:#ffb4ab; }
+
+#app .sv-app { --sv-bg:#101923; --sv-card:#192534; --sv-ink:#edf3fa; --sv-muted:#a6b5c7; --sv-line:#304154; --sv-accent:#ffb04c; }

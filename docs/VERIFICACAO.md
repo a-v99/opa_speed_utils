@@ -1,121 +1,85 @@
-# Verificação da versão 0.8.6
+# Verificação da Opa! Speed Utils 1.2.3
 
-Data da correção: 20/10/2026. Catálogos e fixtures públicas de referência: 08/10/2026.
+Verificação realizada em 06/11/2026.
 
-Resultado: **92 testes passaram, nenhum falhou e nenhum foi ignorado.** A suíte inclui edição e persistência de títulos, datas e descarte, o formato de mensagem em uma linha, além dos catálogos, permissões, migrações e preferências.
+## Resultado
 
-## Ajustar vídeo, catálogos e cabeçalho
+- Sintaxe, recursos de manifesto/HTML, versões e quatro catálogos: válidos, com 696 vídeos.
+- Suíte Node.js/jsdom: 159 testes, incluindo 29 testes da fila, 24 testes dos templates e a integração do serviço com os recursos anteriores.
+- Interfaces verificadas em Chromium Headless Shell com APIs de extensão simuladas e HTML fictício: opções, cartões da fila, menu e campos de formulários/editores.
+- Nenhum erro de página registrado na validação do navegador. Menu de 450 × 590 pixels e opções em larguras de 1.200 e 420 pixels sem rolagem horizontal.
 
-- Edição disponível somente em **Opções → Ajustar vídeo**, com seleção de pasta e vídeo, título exibido, salvamento e restauração do padrão. O catálogo do chat e do ícone continua sem botões adicionais por vídeo.
-- Títulos individuais por ID, salvos separadamente dos catálogos e com prioridade sobre o título automático e as correções incluídas. Conferidos após atualização, reinício, alteração do nome original no Drive e restauração, inclusive em pastas pessoais.
-- Busca, ordenação, lista e mensagem inserida usam o título escolhido. Um popup já aberto acompanha a alteração; títulos com marcação HTML permanecem texto inerte.
-- Rascunho ainda não salvo nas opções é preservado quando outro título muda; pastas vazias desabilitam as ações. Campos inválidos e tentativas de edição pela página do Opa! são rejeitados sem gravação.
-- Edições simultâneas de dois títulos, atualização e alteração de favorito preservam todas as preferências.
-- Os três JSONs enviados em 20/10/2026 foram incorporados, mantendo todos os títulos de exibição e links informados. A contagem de Integrações foi corrigida de 149 para 146, acompanhando a remoção dos três itens DELETAR.
-- As quatro correções de Estoque que diferem do padrão automático ficam em `titleOverrides`; as demais correções de nomes são reproduzidas pela nova leitura de datas. Foram conferidas após leitura completa das fixtures públicas de Estoque.
-- Reconhecimento de datas compactas ou separadas, incluindo `20102026` e `25/04/ 2025`, com validação do calendário e ano bissexto. Datas impossíveis e números comuns são mantidos; o nome original não é modificado.
-- Marcações de descarte isoladas ou separadas, como DELETAR, APAGAR e PARA EXCLUIR, são ignoradas. Tutoriais sobre excluir/deletar e sobre o método DELETE da API são preservados.
-- Seletor **Catálogo** no cabeçalho, ao lado de Atualizar e Opções, compartilhado entre o chat e o popup.
-- Conferência adicional em Chromium 138.0.7204.0: seleção de pasta e vídeo, salvamento, recarga da página, atualização, restauração e busca no popup. Inspeção visual das opções e do cabeçalho, com controles alinhados e sem sobreposição no popup de 450 px.
+Na versão 1.2.3, a alteração é visual. A verificação de sintaxe/pacote e a conferência em Chromium foram repetidas. Os 159 testes funcionais abaixo passaram na versão 1.2.2; a lógica permanece igual.
 
-## Mensagem em uma única linha
+## Comportamentos cobertos
 
-- Formato: `Sua mensagem: Assunto | Nome do vídeo - link`. Sem assunto, apenas o nome antes do separador do link.
-- Mensagem personalizada sem dois-pontos recebe o separador; mensagem já terminada em dois-pontos não o duplica.
-- Quebras existentes na mensagem personalizada ou no título são convertidas em espaços na composição, sem regravar as preferências.
-- Prévia das opções, inserção pelo chat e composição do popup usam o mesmo formato.
-- Leitura pelo evento `input` e leitura posterior como texto conferidas, incluindo mensagem personalizada, título e link, sem introdução e somente o link.
-- Rascunho anterior e formatação preservados; inserções sucessivas acrescentam um espaço quando necessário, sem adicionar quebras.
-- Inserção por texto nativo, sem `span`, estilos ou HTML adicionais. Falha ou recusa da operação nativa usa um nó de texto como alternativa. Títulos contendo marcação HTML permanecem texto inerte.
-- A extensão continua sem disparar Enter, clicar em enviar ou chamar a API do Opa!.
-- Conferência adicional em Chromium 138.0.7204.0, com editor sintético e os scripts reais: inserção pelo catálogo em uma única linha, sem elementos HTML adicionais, igualdade entre `innerText` e `textContent`, rascunho formatado preservado, um evento de entrada, duas inserções e nomes tratados como texto. Passaram os caminhos nativo, indisponível e com erro; desfazer e refazer passaram no caminho nativo. A leitura posterior para envio foi simulada apenas na página de teste.
+- Padrões 3+ pendências, Considerar somente, ordenação por inatividade desligada e aviso após 12 horas.
+- Conversão dos padrões anteriores, preservação de nomes/tempos personalizados e manutenção das escolhas explícitas depois de salvar a nova versão.
+- Horas e minutos carregam tempos anteriores como 1h30, salvam a duração correta e rejeitam zero, frações e combinações fora dos limites.
+- Prioridades salvas criam tags prontas sem duplicação e incluem os itens novos no filtro Considerar somente. Criar a tarefa pela tag atualiza o agrupamento em duas abas.
+- Cadastro de prioridade e edição de tags compartilham a fila de gravações. Limites são validados antes de gravar os dois conjuntos de dados.
+- Avisos Sem interação há e Abra para mapear o tempo com fonte de 12 px, altura mínima de 26 px e largura limitada ao cartão. Sem fundo ou faixa aplicada ao cartão; cores, imagens de fundo, sombras e filtros de outra personalização são preservados, conforme comparação de estilos computados no Chromium.
 
-## Preparação para GitHub
+- Templates com nome/comando/texto, preservação de mensagens multilinha e mais de 20 registros.
+- Prefixos proibidos nos dois sentidos, em cadastro, edição, comandos desativados, gravações concorrentes e importação.
+- Inserção no editor nativo do Chromium com texto anterior/posterior preservado, linhas em branco exatas e desfazer.
+- Texto com marcação HTML permanece literal e não executa código.
+- Confirmação de comando por Enter insere a mensagem sem disparar o envio nativo.
+- Campos editáveis de texto, busca, URL, telefone, e-mail e senha, textarea e contenteditable recebem expansão. Em e-mail, o teste cobre o comando sozinho e a notificação do formulário.
+- Campos desativados, somente leitura, ocultos, áreas inertes e seleções não recolhidas são ignorados.
+- Componentes com Shadow DOM aberto, campos criados dinamicamente e editores com formatação herdada são cobertos.
+- Mudanças de templates e ativação alcançam abas de domínios diferentes; troca do editor cancela inserções pendentes.
+- Edição concorrente mantém o rascunho e exige recarregar a revisão salva antes de sobrescrever.
+- Exclusão depende da confirmação no editor; duplicação pede outro comando independente.
+- Backup JSON exportado, importação com conflitos ignorados e cópia pelo menu conferidos no navegador.
+- Editor de templates em 420 px e menu em 450 × 590 px sem rolagem horizontal.
 
-- Rodapé das opções no formato Versão 0.8.6 — GitHub, sem seção adicional ou texto explicativo. O link abre em nova aba com proteção noopener/noreferrer.
-- Manifesto na raiz, README, licença MIT, orientações de contribuição e documentação para revisão arquivo por arquivo.
-- Dependências de teste e lockfile na raiz, scripts de verificação e empacotamento e workflow para verificar alterações no GitHub.
-- Fixtures públicas sanitizadas com caminhos relativos, permitindo executar a suíte sem conexão com o Drive.
-- ZIP de instalação gerado por lista explícita de arquivos, sem testes, dependências e ferramentas de desenvolvimento.
-- Nenhum commit, push ou publicação foi realizado durante esta preparação.
+- Opções com somente um dos quatro painéis visível por vez: fila, pendências, vídeos ou mensagens.
+- Troca de aba a partir do fim da página, navegação fixa no topo e retorno ao início.
+- Rascunhos de nomes de grupos, mensagem e título de vídeo preservados ao alternar entre painéis.
+- Navegação por teclado e links diretos, incluindo os antigos links de título de seção.
 
-## Endereço e permissões
 
-- Endereço fixo `https://suporte.ixcsoft.com.br`, sem preenchimento manual.
-- Ativação automática na instalação e restauração do registro ao iniciar o Chrome.
-- Migração de endereço antigo sem perder catálogos, favoritos ou o setor escolhido.
-- Preservação de uma desativação explícita anterior.
-- Rejeição de HTTP, outras origens, portas alternativas e credenciais na URL.
-- Acesso obrigatório apenas ao Opa! definido; acesso opcional apenas ao Drive. `activeTab` removido.
-- Respeito à recusa do acesso ao Opa! e recuperação quando o acesso volta a ser concedido.
-- Configuração do Opa! e mensagem personalizada alteráveis somente pelas páginas da extensão. Atualização e gestão de pastas pessoais no chat limitadas ao Opa! definido e ao frame principal.
+- Cabeçalhos laranja de 38/32 pixels, sem barra de status ou configuração na fila.
+- Largura conferida na lateral de 365 pixels e em uma lateral de 300 pixels com padding nativo.
+- Ausência do subgrupo Outros; tarefas pontuais ficam visíveis diretamente após os subgrupos.
+- Subgrupos de tags prontas começam recolhidos e preservam a escolha de abertura entre abas.
+- Tags prontas personalizadas e itens configurados nas prioridades/lista permitida podem criar subgrupos.
+- A troca para Meus departamentos restaura a visibilidade antes do manipulador nativo, inclusive com classes de seleção desatualizadas; a volta para Meus atendimentos retoma a organização.
+- Estados ARIA dos filtros e ocultação nativa no elemento interno do cartão são respeitados.
 
-## Pastas pessoais
+- Grupos de 3+ pendências, 2, 1 e nenhuma pendência, com exclusão das tarefas concluídas.
+- Etiquetas nativas como Aguardando cartão em Sem pendências, mesmo quando as etiquetas nativas estão ocultas por CSS.
+- Filtros ignorar/considerar somente, fontes tarefas/etiquetas/ambas e prioridades configuráveis.
+- Cada cartão aparece uma vez, mantendo seus nós e eventos de clique originais.
+- Fixados, ordenação, recolhimento salvo e indicação de mensagens não lidas nos grupos fechados.
+- Concluir uma tarefa muda o grupo em duas abas e preserva o rascunho de mensagem.
+- Alertas a partir da mensagem mais recente carregada, exceções e indicação de tempo ainda não mapeado.
+- Notificação nova sem horário disponível invalida o tempo anterior em vez de exibir um alerta desatualizado.
+- Conferência de protocolo/ID e espera pela atualização das mensagens durante a troca de atendimento.
+- Cartões reciclados, lista substituída, alternância de filtros e restauração de ordem/visibilidade.
+- Marcadores ativos da OpaAlert pausam o organizador para evitar disputa pela fila.
+- Atualizações da própria extensão e alterações em partes não relacionadas da página não criam ciclos de observadores.
+- Configurações e horários passam por validação de dados, remetente, origem e frame.
 
-- Inclusão pelo link de uma pasta pública do Drive, com nome opcional, leitura completa e seleção automática do novo catálogo.
-- Aceitação de links normais e links com /u/0/, parâmetros de compartilhamento e barra final.
-- Rejeição de links de arquivos, outros sites, HTTP, portas alternativas e URLs com credenciais.
-- Consulta das subpastas com as mesmas exclusões, deduplicação de vídeos, prevenção de ciclos e busca pelo caminho.
-- Rejeição de pasta duplicada, inclusive quando o link vem em outro formato, e de raiz já incluída num setor fixo.
-- Adição sem login; acesso privado, resposta de login, recusa de permissão ou falha em subpasta não salvam catálogos incompletos.
-- Pasta pública vazia permitida e preenchida numa atualização posterior.
-- Atualizar inclui os setores fixos e as pastas pessoais; uma falha preserva o catálogo anterior daquela pasta.
-- Remoção retira a definição, catálogo e data local de atualização. Não há operação de alteração ou exclusão no Drive.
-- A remoção de uma pasta selecionada volta ao Fiscal. Remover outra pasta mantém o setor selecionado.
-- Atualizações antigas não recriam pastas removidas nem sobrescrevem uma nova inclusão do mesmo link.
-- Preservação de favoritos, mensagem individual e outros catálogos. Pastas pessoais persistem nos reinícios e atualizações da extensão; ficam isoladas entre perfis.
-- Rejeição de subpastas não descobertas, raízes inconsistentes, solicitações de fora da extensão/Opa! e chamadas do chat desativado.
-- Formulário, grupo no dropdown, cópia, remoção, texto sem execução de HTML, inserção com rascunho preservado e atualização individual nas opções conferidos com a interface conectada ao worker simulado.
-- Permissões do manifesto preservadas: Opa! fixo e Drive opcional. Sem autenticação corporativa, telemetria ou servidor adicional.
+## Limites
 
-## Catálogos e subpastas
+Não foi acessada uma sessão autenticada do Opa! nem foram enviados dados de clientes. A validação utiliza seletores observados no código distribuído da OpaAlert e no adaptador existente da Speed Utils, com páginas e APIs simuladas. O carregamento nativo da extensão completa e o HTML atual do ambiente de atendimento devem ser conferidos após instalar. Mudanças futuras no HTML do Opa! podem exigir ajuste de seletores.
 
-- Preservação dos links de **76 tutoriais de Fiscal**, **184 de Estoque**, **290 de Financeiro** e **146 de Integrações Gerais**.
-- Consulta real das listagens públicas em 08/10/2026: uma pasta em Fiscal, três em Estoque, 33 em Financeiro e uma em Integrações Gerais. Em Estoque, 171 registros da raiz e 13 da subpasta de relatórios.
-- Financeiro corrigido para a pasta principal **2026 Financeiro - Speed Videos Suporte**, ID `1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC`, com 290 registros em uma lista única. Os 31 tutoriais da subpasta Contratos continuam incluídos.
-- Migração do catálogo de Contratos salvo na versão 0.5 para a nova pasta principal, sem acesso externo, inclusive antes do evento de instalação e ao iniciar o Chrome. Preservação dos outros catálogos, favoritos, mensagem, setor e desativação anterior; limpeza apenas da data de atualização do Financeiro.
-- Catálogos já atualizados pela nova raiz permanecem intactos nos próximos reinícios. Salvamentos com a raiz antiga ou outra raiz são rejeitados; Contratos é consultado apenas depois de descoberto como subpasta da nova raiz.
-- As duas pastas “Fora do contexto REVISAR ou REGRAVAR” e a pasta “Fora do contexto Helper Mídia - Integrações e API” foram identificadas e não foram consultadas.
-- Integrações Gerais incluído como quarto setor no popup, no chat e nas opções. Sua listagem pública foi lida em 08/10/2026 e os 146 links elegíveis da raiz foram preservados; três itens DELETAR foram excluídos.
-- Setas e datas iniciais separadas por barras verticais são retiradas do título de exibição, mantendo assunto, título completo, data e nome original para busca.
-- A atualização da versão 0.7 mantém as pastas pessoais e as preferências. Uma raiz de Integrações já cadastrada como pessoal é convertida em setor fixo, inclusive antes dos eventos de instalação, preservando catálogo e data, favoritos, seleção, outras pastas e desativação anterior.
-- Um catálogo fixo existente prevalece; um pessoal vazio usa o catálogo inicial. Atualização de Integrações, exclusão da subpasta, novo vídeo simulado e inserção da mensagem no popup foram conferidos.
-- Doze PDFs da pasta de modelos de O.S. não entram na lista de vídeos.
-- Percurso recursivo com exclusão de nomes contendo “fora de contexto”, “fora do contexto” ou “regravar”, em qualquer nível, ignorando maiúsculas e acentos.
-- Deduplicação de vídeos e prevenção de ciclos e de novas consultas à mesma pasta.
-- Aceitação de subpastas vazias válidas.
-- Rejeição de subpastas não descobertas na mesma consulta, de setores diferentes ou excluídas pela regra de nomes.
-- Preservação do catálogo inteiro do setor se uma subpasta necessária falhar; possibilidade de atualizar o outro setor.
-- Atualização manual, contagem de IDs novos e manutenção de favoritos, pesquisa e setor selecionado.
-- Rejeição de respostas vazias, pedidos de login, links fora do Drive e catálogos inválidos.
-- Requisições ao Drive sem credenciais Google e sem baixar o conteúdo dos vídeos.
+A expansão de templates foi testada em campos e editores HTML fictícios, incluindo o editor identificado por `input_envio_msg`, com inserção nativa de texto e linhas em branco. Não foi usada uma sessão autenticada do Opa! ou de outros serviços. Editores com canvas, Shadow DOM fechado ou modelo de edição próprio podem exigir integração específica. A barra de endereços e as páginas internas/protegidas pelo Chrome ficam fora do alcance dos scripts de conteúdo.
 
-## Interface e mensagem
+O agrupamento considera os cartões carregados em Meus atendimentos. A inatividade considera a última mensagem carregada no atendimento, de qualquer lado, e não mede o SLA de resposta do atendente. Sem um horário mapeado, o módulo não calcula um tempo presumido. Notificações cujo estado não muda no HTML podem não revelar a chegada de outra mensagem até abrir o atendimento.
 
-- Cabeçalhos de todos os vídeos no popup e no chat em Assunto | Nome quando existe um assunto no arquivo; sem assunto, apenas o nome.
-- Títulos reduzidos de 14 para 13 px, com quebra de linha para nomes longos. A linha abaixo mostra a data, sem repetir o assunto.
-- Tipo documento é exibido como Tipo de documento no título e na mensagem. Os arquivos e links originais são preservados.
-- Seletor dropdown de setor no menu do chat e no ícone da extensão.
-- Financeiro incluído no seletor e nas opções, sem substituir os catálogos existentes ou a mensagem personalizada de instalações anteriores.
-- Filtro de assuntos removido do menu do chat e do ícone; busca por palavras limitada ao setor selecionado.
-- Setor organizado inteiramente em subpastas conferido por simulação, com lista única, busca por query e exclusão de regravar.
-- Troca de setor com limpeza dos filtros e manutenção dos favoritos.
-- Busca com acentos, múltiplas palavras, assuntos, siglas e nomes das subpastas.
-- Mensagem personalizada salva localmente, com prévia tratada como texto e limite de 2.000 caracteres.
-- Composição da inserção em uma linha: `Sua mensagem: Assunto | Nome do vídeo - link`.
-- Preservação dos assuntos do Fiscal ao compor a mensagem, com a padronização de Tipo documento para Tipo de documento.
-- Prefixos do Financeiro entre colchetes reconhecidos sem truncar o nome do vídeo.
-- Mensagem vazia permitida; opção de inserir somente o link mantida.
-- Aplicação de uma mensagem recém-salva mesmo com o menu do chat aberto.
-- Inserção ao final do rascunho existente, preservando texto e formatação.
-- Edição nativa sem duplicação e emissão de um evento de entrada quando necessário.
-- Preservação do campo separado de rascunho da IA.
-- Ausência de evento de Enter, clique no botão de envio ou chamada à API do Opa!.
-- Substituição do campo de atendimento sem duplicar o botão.
-- Tratamento de títulos como texto e bloqueio de inserção em outra origem.
+## Conferência após atualizar
 
-As verificações automatizadas usaram **Node, jsdom e APIs do Chrome simuladas**. A edição também foi conferida em Chromium com uma página sintética, sem acessar atendimentos reais. O percurso completo foi conferido com cópias reais das listagens públicas obtidas em 08/10/2026. Novos vídeos, ciclos, falhas, pastas vazias e diferentes nomes excluídos foram simulados, sem modificar as pastas do Drive. A edição usa uma estrutura sintética baseada nos seletores do HTML fornecido; o HTML original e os dados dos clientes não estão no pacote.
+1. Substitua os arquivos dentro da mesma pasta da Speed Utils instalada, recarregue a extensão, conceda acesso aos sites se o Chrome solicitar e recarregue as páginas abertas. Desative a OpaAlert para usar a fila da Speed Utils.
+2. Em Meus atendimentos, adicione uma tarefa e confira o grupo de 1 pendência e o subgrupo correspondente.
+3. Adicione outras tarefas e confira os grupos de 2 e de 3+ pendências.
+4. Conclua todas e confira Sem pendências. Um atendimento com etiqueta nativa Aguardando cartão deve ter esse subgrupo quando essa etiqueta estiver considerada nas configurações.
+5. Confira uma tarefa pontual solta após os subgrupos; abra um subgrupo e confira que o estado é mantido. Troque para Meus departamentos e confirme o filtro nativo; volte para Meus atendimentos.
+6. Abra um atendimento para mapear o horário e ajuste Horas e Minutos em Opções → Organização da fila para conferir o alerta. O padrão é 12h e 0min.
+7. Em Opções → Mensagens, crie um template e confira a expansão no chat e em um campo de texto de outro site. Tente cadastrar /nf e /nfcom e confirme o bloqueio. Templates já cadastrados devem funcionar sem recadastro.
+8. Confira os quatro recursos no menu e nas opções.
+9. Adicione um item de prioridade, salve e confira sua tag pronta em Pendências. Use a tag para criar uma tarefa e confira o subgrupo correspondente.
 
-O usuário já confirmou a pesquisa e a cópia de links da versão anterior durante atendimentos reais. Os fluxos de pastas pessoais, Integrações Gerais e a mensagem em uma linha foram conferidos em ambiente de teste; o envio no atendimento real ainda precisa ser validado no navegador em uso. Os prompts reais de permissão do Chrome não foram validados nos testes.
-
-O conteúdo dos vídeos não foi assistido ou revisado. A verificação cobre catálogo e funcionamento do código, não a orientação técnica de cada vídeo.
+Os comandos de desenvolvimento estão no README.md. As dependências npm são necessárias somente para os testes.

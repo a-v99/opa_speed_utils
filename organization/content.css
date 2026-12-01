@@ -1,0 +1,33 @@
+:is(.list_dados, .opa-queue-modern).opa-queue-managed { display:flex!important; flex-direction:column!important; min-width:0; }
+.opa-queue-virtual-scroll { overflow-x:hidden!important; overflow-y:auto!important; }
+.opa-queue-virtual-content { height:var(--opa-queue-content-height)!important; flex:none; overflow:clip!important; }
+.opa-queue-virtual-native { height:var(--opa-queue-native-height)!important; overflow:visible!important; }
+.opa-queue-modern:has(> [data-index]) { box-sizing:border-box; height:auto!important; min-height:var(--opa-queue-reserved-height, 0px); padding-top:var(--opa-queue-range-start, 0px); }
+.opa-queue-modern > [data-index] { position:relative!important; transform:none!important; flex-shrink:0; }
+.opa-queue-modern > .opa-queue-row-hidden { position:absolute!important; visibility:hidden!important; pointer-events:none; width:100%; }
+:is(.list_dados, .opa-queue-modern) > [data-opa-queue-ui] { box-sizing:border-box!important; flex-shrink:0; }
+:is(.list_dados, .opa-queue-modern) > .opa-queue-group { display:flex!important; align-items:center; align-self:stretch; gap:8px; width:auto!important; max-width:100%!important; min-width:0!important; min-height:38px; height:auto; margin:0!important; padding:9px 9px!important; border:0!important; border-bottom:1px solid rgba(255,152,0,.18)!important; border-radius:0!important; color:#ff9800!important; background:rgba(255,152,0,.09)!important; box-shadow:none!important; cursor:pointer; text-align:left; text-transform:uppercase; font:600 12px/16px system-ui,sans-serif!important; }
+:is(.list_dados, .opa-queue-modern) > .opa-queue-group[data-level="1"] { min-height:32px; padding:6px 9px 6px 22px!important; color:#aab5c5!important; background:rgba(100,116,139,.07)!important; border-bottom-color:rgba(100,116,139,.18)!important; font-size:11px!important; font-weight:500!important; }
+:is(.list_dados, .opa-queue-modern) > .opa-queue-group[hidden] { display:none!important; }
+.opa-queue-chevron { width:11px; flex:none; }
+.opa-queue-group-label { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; letter-spacing:.3px; font-size:12px!important; line-height:16px!important; }
+.opa-queue-group[data-level="1"] .opa-queue-group-label { font-size:11px!important; }
+.opa-queue-group-count { flex:none; border-radius:4px; padding:1px 6px; color:#ffb33b; background:rgba(255,152,0,.16); font-variant-numeric:tabular-nums; font-size:11px!important; line-height:16px!important; }
+.opa-queue-group[data-level="1"] .opa-queue-group-count { color:#a8b1c0; background:rgba(100,116,139,.18); }
+.opa-queue-group-unread { flex:none; color:#ffc36a; background:rgba(255,152,0,.1); border-radius:4px; padding:0 4px; font-size:9px; text-transform:none; }
+.opa-queue-group-unread[hidden] { display:none; }
+.opa-queue-group:focus-visible { outline:2px solid #ffb04c!important; outline-offset:-2px; }
+.opa-queue-alert { box-sizing:border-box; width:fit-content; max-width:100%; min-height:26px; margin-top:5px; border-radius:4px; padding:4px 8px; color:#f7d5a2; background:#a8772415; font:500 12px/1.5 system-ui,sans-serif!important; overflow-wrap:anywhere; }
+.opa-queue-pending-status { display:flex; align-items:center; justify-content:flex-end; align-self:flex-end; gap:3px; width:fit-content; margin:3px 0 0 auto; color:#94a3b8; font:600 10px/14px system-ui,sans-serif!important; white-space:nowrap; }
+.opa-queue-pending-symbol { font-size:12px; font-weight:700; }
+.opa-queue-pending-status[data-marked="true"] .opa-queue-pending-symbol { color:#4ade80; }
+:root:not(.dark) .opa-queue-pending-status { color:#64748b; }
+:root:not(.dark) .opa-queue-pending-status[data-marked="true"] .opa-queue-pending-symbol { color:#15803d; }
+.opa-queue-alert[data-kind="inactive"] { color:#ffe4df; background:#9e352c80; }
+:root:not(.dark) .opa-queue-modern > .opa-queue-group,
+:root:not(.dark) .opa-queue-modern .opa-queue-group-count,
+:root:not(.dark) .opa-queue-modern .opa-queue-group-unread { color:#924509!important; }
+:root:not(.dark) .opa-queue-modern > .opa-queue-group[data-level="1"],
+:root:not(.dark) .opa-queue-modern .opa-queue-group[data-level="1"] .opa-queue-group-count { color:#4d586a!important; }
+:root:not(.dark) [data-tutorial="customer-service-list"] .opa-queue-alert { color:#6b450c; }
+:root:not(.dark) [data-tutorial="customer-service-list"] .opa-queue-alert[data-kind="inactive"] { color:#79251e; background:#f9e4e2; }

@@ -5,11 +5,14 @@
   if (globalThis[instanceKey]) return;
   const core = SpeedVideosCore;
   const ui = SpeedVideosView;
+  const layout = globalThis.OpaLayout;
+  const searchKeyEvents = ["keydown", "keypress", "keyup"];
   let stopped = false;
   let observer;
   let frame;
   let state;
   let editor;
+  let ticketId;
   let triggerHost;
   let triggerButton;
   let panelHost;
@@ -17,8 +20,13 @@
   let panelEpoch = 0;
 
   function findEditor() {
-    return [...document.querySelectorAll('#input_envio_msg[contenteditable="true"]')]
+    const selectors = ['#input_envio_msg[contenteditable="true"]'];
+    if (layout) selectors.unshift(`${layout.chat} ${layout.composer} [contenteditable="true"]`);
+    return [...document.querySelectorAll(selectors.join(", "))]
       .find((node) => !node.closest('[hidden], [aria-hidden="true"]') && node.getClientRects().length > 0);
+  }
+  function editorTicket(target) {
+    return layout && target?.closest(layout.chat)?.dataset.customerServiceId;
   }
   function closePanel(restoreFocus = false) {
     panelEpoch += 1;
@@ -27,12 +35,14 @@
     triggerButton?.setAttribute("aria-expanded", "false");
     if (restoreFocus) triggerButton?.focus();
   }
-  function insertText(text, expectedEditor) {
+  function insertText(text, expectedEditor, expectedTicket) {
     if (stopped || location.origin !== core.opaOrigin || location.origin !== state?.opaOrigin) throw new Error("A integração com este endereço está desativada.");
     if (typeof text !== "string" || !text.trim() || text.length > 10000) throw new Error("A mensagem não é válida.");
     const target = findEditor();
     if (!target) throw new Error("Abra um atendimento com o campo de mensagem disponível.");
-    if (expectedEditor && target !== expectedEditor) throw new Error("O atendimento mudou. Abra o menu de vídeos novamente.");
+    if (expectedEditor && (target !== expectedEditor || editorTicket(target) !== expectedTicket)) {
+      throw new Error("O atendimento mudou. Abra o menu de vídeos novamente.");
+    }
     const existing = target.innerText ?? target.textContent ?? "";
     const message = text.replace(/\s+/g, " ").trim();
     const addition = `${existing.trim() && !/\s$/.test(existing) ? " " : ""}${message}`;
@@ -70,11 +80,12 @@
   async function togglePanel() {
     if (panelHost) { closePanel(true); return; }
     const expectedEditor = editor;
+    const expectedTicket = ticketId;
     const epoch = ++panelEpoch;
     triggerButton.disabled = true;
     try {
       const current = (await ui.send({ type: "SV_STATE" })).state;
-      if (stopped || epoch !== panelEpoch || expectedEditor !== findEditor()) return;
+      if (stopped || epoch !== panelEpoch || expectedEditor !== findEditor() || expectedTicket !== editorTicket(expectedEditor)) return;
       state = current;
       if (location.origin !== core.opaOrigin || location.origin !== state.opaOrigin) { destroy(); return; }
       panelHost = document.createElement("div");
@@ -87,7 +98,7 @@
       shell.setAttribute("role", "dialog"); shell.setAttribute("aria-label", "Speed Vídeos");
       shadow.append(style, shell); document.body.append(panelHost);
       panelView = ui.mount(shell, { state, onClose: () => closePanel(true),
-        onInsert: async (text) => { insertText(text, expectedEditor); closePanel(); } });
+        onInsert: async (text) => { insertText(text, expectedEditor, expectedTicket); closePanel(); } });
       triggerButton.setAttribute("aria-expanded", "true"); panelView.focus();
     } catch (error) {
       console.error("Speed Vídeos:", error.message);
@@ -109,9 +120,14 @@
     frame = null;
     if (stopped) return;
     const current = findEditor();
-    const toolbar = current?.closest(".message-sender")
+    const modernToolbar = layout && current?.closest(layout.composer)
+      ?.querySelector(layout.tutorial("chat-input-attach"))?.parentElement;
+    const toolbar = modernToolbar ?? current?.closest(".message-sender")
       ?.querySelector(".message-sender-toolbar .message-sender-actions");
-    if (current !== editor) { closePanel(); editor = current; }
+    const currentTicket = editorTicket(current);
+    if (current !== editor || currentTicket !== ticketId) {
+      closePanel(); editor = current; ticketId = currentTicket;
+    }
     if (!toolbar) { triggerHost?.remove(); closePanel(); return; }
     if (!triggerHost) makeTrigger();
     if (triggerHost.parentNode !== toolbar) toolbar.append(triggerHost);
@@ -123,7 +139,16 @@
     if (!path.includes(panelHost) && !path.includes(triggerHost)) closePanel();
   }
   function escape(event) {
-    if (panelHost && event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closePanel(true); }
+    if (panelHost && event.key === "Escape") {
+      event.preventDefault(); event.stopPropagation();
+      if (!panelView?.closeMenu(true)) closePanel(true);
+    }
+  }
+  function isolateSearchKey(event) {
+    if (!panelView || event.composedPath()[0] !== panelView.searchInput) return;
+    // Stop Opa's hotkeys while leaving the input's native editing behavior active.
+    event.stopImmediatePropagation();
+    if (event.type === "keydown" && !event.isComposing) escape(event);
   }
   function changed(changes, area) {
     if (area === "local" && changes.opaOrigin && changes.opaOrigin.newValue !== location.origin) destroy();
@@ -141,24 +166,32 @@
     stopped = true; closePanel(); observer?.disconnect();
     if (frame != null) cancelAnimationFrame(frame);
     triggerHost?.remove();
+    document.removeEventListener("DOMContentLoaded", start);
     document.removeEventListener("pointerdown", outside, true);
     document.removeEventListener("keydown", escape, true);
+    for (const type of searchKeyEvents) window.removeEventListener(type, isolateSearchKey, true);
     chrome.storage.onChanged.removeListener(changed);
     chrome.runtime.onMessage.removeListener(messageReceived);
     if (globalThis[instanceKey] === instance) delete globalThis[instanceKey];
   }
+  function start() {
+    ui.send({ type: "SV_STATE" }).then((response) => {
+      if (stopped) return;
+      state = response.state;
+      if (location.origin !== core.opaOrigin || location.origin !== state.opaOrigin) { destroy(); return; }
+      chrome.runtime.onMessage.addListener(messageReceived);
+      chrome.storage.onChanged.addListener(changed);
+      document.addEventListener("pointerdown", outside, true);
+      document.addEventListener("keydown", escape, true);
+      observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true,
+        attributeFilter: ["class", "hidden", "aria-hidden", "contenteditable", "data-customer-service-id"] });
+      refresh();
+    }).catch((error) => { console.error("Speed Vídeos:", error.message); destroy(); });
+  }
   const instance = { destroy }; globalThis[instanceKey] = instance;
-  ui.send({ type: "SV_STATE" }).then((response) => {
-    if (stopped) return;
-    state = response.state;
-    if (location.origin !== core.opaOrigin || location.origin !== state.opaOrigin) { destroy(); return; }
-    chrome.runtime.onMessage.addListener(messageReceived);
-    chrome.storage.onChanged.addListener(changed);
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("keydown", escape, true);
-    observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true,
-      attributeFilter: ["class", "hidden", "aria-hidden", "contenteditable"] });
-    refresh();
-  }).catch((error) => { console.error("Speed Vídeos:", error.message); destroy(); });
+  // Register at document_start so Opa's window capture listeners run after this one.
+  for (const type of searchKeyEvents) window.addEventListener(type, isolateSearchKey, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
 })();

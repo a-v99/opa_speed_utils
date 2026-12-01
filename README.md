@@ -1,101 +1,143 @@
-# Opa! — Speed Vídeos
+# Opa! Speed Utils
 
-Extensão para Chrome que reúne os vídeos de suporte de **Fiscal**, **Estoque**, **Financeiro** e **Integrações Gerais**. Permite pesquisar, favoritar, copiar links e acrescentar uma mensagem ao rascunho de um atendimento no Opa! Suite.
+Versão 1.5.4. Extensão com vídeos, checklist, agrupamento da fila e avisos no Opa! Suite, além de templates de mensagens nos sites do navegador.
 
-**Repositório:** [a-v99/opa_speed_videos](https://github.com/a-v99/opa_speed_videos)  
-**Versão:** 0.8.6  
-**Licença do código:** [MIT](LICENSE)
+## Instalação
 
-O código JavaScript da extensão é distribuído diretamente, sem minificação, compilação ou dependências em execução. Projeto independente para uso no suporte, sem publicação na Chrome Web Store ou homologação como produto da IXCSoft.
+1. Extraia `Opa-Speed-Utils-v1.5.4.zip` em uma pasta permanente.
+2. Abra `chrome://extensions` e ative o Modo do desenvolvedor.
+3. Clique em Carregar sem compactação e selecione a pasta `opa-speed-utils`, que contém `manifest.json`.
+4. Desative as extensões antigas Speed Vídeos, Pendências e OpaAlert.
+5. Recarregue a página `https://suporte.ixcsoft.com.br` e fixe a Opa! Speed Utils na barra do navegador.
 
-## Instalação pelo código-fonte
+Na primeira instalação, os catálogos e quatro tags prontas estão incluídos e o checklist começa vazio. Se já usa uma versão anterior da Speed Utils, siga a atualização abaixo para manter as tarefas e personalizações.
 
-1. Clone o repositório ou baixe e extraia o ZIP do GitHub:
+## Atualizar de uma versão anterior
 
-```sh
-git clone https://github.com/a-v99/opa_speed_videos.git
-cd opa_speed_videos
-```
+1. Extraia o pacote novo.
+2. Copie o conteúdo da nova pasta `opa-speed-utils` para dentro da mesma pasta que já está instalada, substituindo os arquivos.
+3. Em `chrome://extensions`, clique em Recarregar na Opa! Speed Utils. Mantenha a extensão instalada, para preservar seus dados.
+4. Desative a OpaAlert e recarregue a página do Opa!.
+5. Abra a aba Fila no menu da extensão ou Opções → Organização da fila.
 
-2. Abra `chrome://extensions` e ative **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e selecione a raiz desta pasta, onde está `manifest.json`.
-4. Abra ou recarregue um atendimento em [https://suporte.ixcsoft.com.br](https://suporte.ixcsoft.com.br).
-5. Use o botão **Vídeos** no chat ou fixe o ícone da extensão na barra do navegador.
+As chaves de tarefas, tags, catálogos e favoritos da 1.0.0 foram mantidas. A atualização usa a mesma extensão, instalada no mesmo caminho.
 
-Não é necessário instalar Node, npm ou Python para usar a extensão. Mantenha a pasta carregada no mesmo caminho. Para atualizar uma instalação existente e preservar favoritos e preferências, substitua os arquivos na mesma pasta, recarregue a extensão e recarregue o Opa!.
+## Organização da fila
 
-## Funcionalidades
+- Funciona na lista Meus atendimentos e considera os cartões carregados na página. Ao trocar para Meus departamentos, restaura os cartões antes da filtragem nativa e retira seus cabeçalhos.
+- No novo visual, os grupos aparecem quando a lista está inteira na página. Durante o carregamento parcial, a extensão mantém a rolagem do Opa! e exibe os indicadores nos cartões carregados.
+- Grupos de 3+ pendências, 2, 1 e nenhuma pendência, com nomes e ordem configuráveis. Grupos vazios não são exibidos.
+- Subgrupos por tags prontas, etiquetas nativas do Opa! ou ambas. Por exemplo: `1 pendência → Abrir extra setor` e `Sem pendências → Aguardando cartão`.
+- Tarefas pontuais digitadas para um evento, como Validar com fulano, permanecem soltas ao final do grupo de quantidade. Não existe um subgrupo Outros.
+- Tags prontas personalizadas também podem formar subgrupos. Para tornar uma tarefa pontual um subgrupo, cadastre seu nome nas prioridades ou em Considerar somente.
+- Subgrupos começam recolhidos; a preferência de abrir ou fechar fica salva. Os cartões soltos continuam visíveis quando o grupo de quantidade está aberto.
+- Cabeçalhos com laranja e fundo discreto: 38 pixels no grupo principal e 32 no subgrupo, com fontes maiores e largura ajustada à lateral. As configurações ficam no menu da extensão.
+- Quando um atendimento tem vários itens, o de maior prioridade define seu subgrupo. Ele aparece uma vez; a contagem usa todas as tarefas ainda abertas.
+- O filtro padrão é Considerar somente, com as tags prontas padrão já listadas. Também é possível ignorar itens. O filtro não altera a contagem de pendências.
+- Prioridades personalizadas, com arrastar e soltar ou botões de subir/descer. Ao salvar, cada prioridade fica disponível nas tags prontas de Pendências, sem duplicar nomes equivalentes. Itens novos também entram na lista de subgrupos quando Considerar somente está selecionado. Remover uma prioridade mantém sua tag pronta e as tarefas já criadas.
+- Fixados em um grupo próprio, contadores, recolhimento salvo e indicação de mensagens não lidas mesmo nos grupos fechados.
+- Ordem automática dos cartões por mensagens não lidas, prioridade e ordem original do Opa! nos empates. A ordenação por inatividade vem desmarcada e pode ser ativada nas opções.
+- Ao adicionar, concluir ou remover tarefas, os grupos são atualizados nas abas abertas do mesmo perfil.
+- Agrupamento, ordem automática e alertas podem ser ligados ou desligados separadamente na aba Fila. Nas opções, use Salvar organização para aplicar as personalizações.
 
-- Busca por palavras no setor ou pasta pessoal selecionada, ignorando acentos e maiúsculas.
-- Títulos em **Assunto | Nome**; sem assunto no arquivo, apenas o nome.
-- **Opções → Ajustar vídeo** permite escolher a pasta e o vídeo, salvar um título individual e restaurar o padrão. O título escolhido é preservado ao atualizar e reiniciar o navegador.
-- Datas válidas como `20102026` e `20/10/2026` saem do título e permanecem na informação de data. Arquivos marcados para deletar, apagar ou excluir são ignorados; tutoriais sobre essas ações permanecem disponíveis.
-- Favoritos, mensagem personalizada e preferências salvos no perfil local do Chrome.
-- Atualização manual de pastas públicas do Drive e suas subpastas.
-- Exclusão de pastas com **fora de contexto**, **fora do contexto** ou **regravar** no nome, incluindo todos os descendentes.
-- Até 20 pastas pessoais, além dos quatro setores fixos.
-- Inserção de texto simples ao final do rascunho, no formato **Sua mensagem: Assunto | Nome do vídeo - link**, em uma única linha, com revisão e envio pelo atendente.
-- Link deste repositório na página **Opções**, para consulta, modificações e revisão técnica.
+Para agrupar apenas por etiqueta/tarefa, desmarque Separar por quantidade. Para usar somente os quatro grupos de quantidade, desmarque Criar subgrupos.
 
-Pesquisa e cópia funcionam pelo ícone mesmo com a integração do chat desativada. O acesso ao Drive é opcional e solicitado ao atualizar ou adicionar uma pasta. A consulta usa listagens públicas, sem login Google.
+## Avisos de inatividade
 
-Os catálogos partem das listagens de **08/10/2026**, com as correções de nomes recebidas em **20/10/2026**: 76 registros de Fiscal, 184 de Estoque, 290 de Financeiro e 146 de Integrações Gerais. Três itens marcados como DELETAR foram retirados. Clique em **Atualizar** para buscar mudanças. O pacote contém nomes e links; os vídeos permanecem no Drive.
+O limite padrão é 12 horas. Configure nos campos Horas e Minutos, entre 1 minuto e 7 dias. Os avisos Sem interação há e Abra para mapear o tempo têm fonte de 12 px e mais espaço. O aviso fica somente na mensagem do cartão, sem alterar seu fundo, filtro ou faixa lateral. As cores do Opa! e de outras extensões são preservadas. Não envia mensagens ao cliente.
 
-Veja o [guia de uso](LEIA-ME.md) para instalação, configuração e detalhes dos catálogos.
+O tempo considera a última mensagem carregada no atendimento, de qualquer lado. Abra o atendimento para mapear o horário. A extensão lê os atributos de horário já presentes na página, sem consultar a API do Opa!. Se uma nova notificação indicar que o horário pode estar desatualizado, o cartão volta a solicitar o mapeamento até carregar a mensagem mais recente.
 
-## Desenvolvimento e testes
+É possível ignorar os alertas por nome de tarefa pendente ou etiqueta nativa e ocultar a indicação dos tempos ainda não mapeados. Esse cálculo representa inatividade desde a última mensagem carregada; não equivale ao SLA de resposta do atendente.
 
-Para desenvolvimento, use **Node.js 22 ou superior** e npm:
+A organização altera a apresentação local dos cartões com CSS. Desligá-la restaura a ordem e visibilidade do Opa!. Se a extensão detectar marcadores ativos da OpaAlert, pausa a própria organização para evitar disputa pela fila; desative a OpaAlert e recarregue o Opa!.
 
-```sh
+## Avisos no atendimento
+
+O cabeçalho do chat mostra o protocolo em um botão. Clique nele para copiar o valor.
+
+O canto inferior direito dos seus cartões mostra um P com confirmação verde quando há Pendência externa ou Aguardando resposta do cliente marcada. Passe o mouse para ver qual marcação está ativa. O indicador acompanha as marcações que o Opa! recebe do servidor, inclusive após marcar ou desmarcar, sem ler o texto do chat.
+
+Na lateral do atendimento aberto, o seletor de motivo ganha uma borda vermelha enquanto estiver vazio.
+
+## Pendência externa no menu
+
+Abra Meus atendimentos no Opa! para a extensão confirmar quem está logado. No ícone da extensão, selecione Pendência externa para listar os atendimentos em aberto atribuídos ao seu perfil. Marcados inclui atendimentos com pelo menos uma das duas opções confirmadas. Sem marcação reúne os que têm as duas opções desmarcadas. A confirmar indica que ainda falta um estado para classificar o atendimento. Clique em um item para copiar o protocolo.
+
+A lista e o P acompanham as mudanças recebidas na aba aberta, sem precisar recarregar a página a cada marcação. Para marcar ou desmarcar, use o controle do próprio Opa!.
+
+## Vídeos
+
+- Botão Vídeos junto ao campo de mensagem do atendimento.
+- Catálogos Fiscal, Estoque, Financeiro e Integrações Gerais, com 709 vídeos no pacote atualizado em 19/11/2026.
+- Pesquisa, favoritos, links úteis, mensagem personalizada e títulos editáveis.
+- Pastas públicas pessoais do Drive e atualização manual de pastas e subpastas.
+- Inserção no rascunho do chat; o atendente revisa e envia a mensagem.
+- Nomes sinalizados para descarte e pastas de regravação continuam seguindo as regras do Speed Vídeos.
+
+## Pendências
+
+- Checklist individual na lateral de cada atendimento. Na aba Detalhes do novo Opa!, a seção recolhível fica entre o Painel do cliente e Informações.
+- Tags prontas personalizáveis: adicionar e remover pelo botão Gerenciar.
+- Indicador de quantidade e tarefas em formato de tags nos cartões.
+- Enquanto houver pendências, as tags nativas ficam ocultas apenas naquele cartão. Ao concluir todas, voltam a aparecer; as tags da lateral permanecem disponíveis.
+- Aba Pendências no ícone da extensão, com resumo dos atendimentos e opção de concluir/reabrir tarefas.
+- O resumo mostra o protocolo de cada atendimento. Para tarefas já salvas, o protocolo aparece quando a extensão o identifica na fila ou ao abrir o atendimento no Opa!.
+- Alterações refletidas entre abas abertas do mesmo perfil do navegador.
+
+## Templates de mensagem
+
+- Abra Opções → Mensagens. A lista mostra nome e comando; selecionar um template abre o texto completo no editor ao lado.
+- Use Novo template, informe Nome, Comando e Texto, e clique em Salvar template. Um exemplo de comando é `.fim5`.
+- Atalhos antigos e backups com barra passam a usar ponto ao carregar.
+- Por padrão, terminar de digitar o comando em um campo de texto ou editor compatível de qualquer site HTTP/HTTPS expande o texto. Também é possível escolher confirmação por Espaço ou Tab.
+- Se um comando ainda estiver aguardando expansão, Enter confirma a inserção sem enviar a mensagem ou o formulário. Depois da expansão, o envio segue o comportamento normal do site e depende da sua ação.
+- Preserva o texto anterior/posterior ao comando e as quebras de linha em caixas multilinha. Em campos de uma linha, as quebras viram espaços. Funciona também em campos de busca, observações e outros editores compatíveis do Opa!.
+- Funciona em campos editáveis de sites HTTP/HTTPS, como caixas de texto, busca, URL, telefone, e-mail, senha, textarea e contenteditable. Em campos como os de e-mail, digite o comando sozinho para preencher o valor inteiro.
+- A atualização amplia o acesso dos templates aos sites. Se o Chrome solicitar, conceda o acesso para usar os comandos e recarregue as páginas abertas. Vídeos, pendências e fila continuam vinculados ao Opa!.
+- O cadastro e a importação reservam o comando e seus prefixos. Se existir `.nf`, por exemplo, o cadastro de `.nfcom` fica bloqueado mesmo com `.nf` desativado.
+- Permite pesquisar, editar, duplicar, ativar/desativar e excluir templates. A duplicação exige um comando novo e independente.
+- A aba Mensagens do menu da extensão permite consultar, visualizar e copiar os textos.
+- Exportar gera um backup JSON local. Importar aceita backups Speed Utils e ignora comandos repetidos ou em conflito, preservando os existentes.
+- Não há limite de 20 templates nem serviço pago. Os dados ficam no perfil do navegador e usam o armazenamento local já disponível.
+- A primeira instalação começa sem templates; não existe importação automática de dados do TextBlaze. Evite manter o mesmo comando ativo em dois expansores.
+
+Mais detalhes em `docs/MENSAGENS.md`.
+
+## Opções e dados
+
+As opções têm quatro abas: Organização da fila, Pendências, Vídeos e Mensagens. Apenas o conteúdo da aba selecionada é exibido. As configurações de mensagem, títulos e catálogo ficam em Vídeos; os controles de checklist ficam em Pendências.
+
+A navegação permanece disponível no topo durante a rolagem. Trocar de aba volta ao início da página e preserva os campos em edição enquanto a página estiver aberta. Use os botões de salvar de cada formulário para persistir as alterações. Os links diretos continuam abrindo a seção correspondente.
+
+
+Abra Opções pelo menu da extensão. Vídeos, exibição de pendências, agrupamento, ordenação e alertas têm controles separados. Desativar um recurso mantém seus dados salvos; o organizador continua contando as tarefas salvas mesmo se a exibição do checklist estiver desligada.
+
+Tarefas, tags, favoritos, configurações de fila, horários mapeados e templates ficam no perfil local do navegador. Não há sincronização entre computadores ou atendentes. O mapa de horários mantém no máximo 1.000 atendimentos, descartando registros sem atualização há mais de 30 dias. Não são salvos nomes de clientes nem textos de mensagens nesse mapa. A integração de atendimentos atende `https://suporte.ixcsoft.com.br`; os templates operam nos campos compatíveis dos sites HTTP/HTTPS.
+
+Na atualização, os padrões anteriores de 7 horas, ordenação por inatividade ativa, nome 3 ou mais pendências e filtro ignorar com lista vazia são ajustados aos novos padrões. Nomes de grupos, outros tempos e filtros com listas personalizadas são mantidos. Depois de salvar nesta versão, as escolhas explícitas passam a ser preservadas nas próximas aberturas.
+
+## Atualizações e compartilhamento
+
+Distribua o mesmo ZIP para todos os usuários. Para atualizar esta extensão futuramente, substitua os arquivos dentro da mesma pasta instalada, clique em Recarregar em `chrome://extensions` e recarregue as páginas onde deseja usar os recursos.
+
+A consulta Atualizar do catálogo busca vídeos no Drive; ela não instala versões novas da extensão. Este pacote usa instalação manual.
+
+## Desenvolvimento
+
+O pacote inclui código-fonte, testes, catálogos e rotina de empacotamento. Não é necessário instalar Node.js para usar a extensão.
+
+Para verificar o código, use Node.js 22 ou superior:
+
+```bash
 npm ci --ignore-scripts
 npm run check
 npm test
-```
-
-`npm ci` usa as versões e integridades registradas em `package-lock.json`. A única dependência direta é `jsdom`, usada nos testes. Nenhuma dependência npm é necessária para executar a extensão.
-
-`npm run check` confere a sintaxe, os arquivos necessários, os catálogos e a consistência das versões. `npm test` executa a suíte local com APIs do Chrome simuladas e fixtures públicas sanitizadas, sem consultar as pastas reais ou enviar mensagens.
-
-Os testes cobrem catálogo, busca, exclusões, migrações, permissões, favoritos, pastas pessoais, títulos individuais persistentes e preservação do rascunho. O comportamento do editor e dos prompts reais do Chrome deve ser validado também no navegador em uso.
-
-Após uma alteração, clique em **Recarregar** em `chrome://extensions` e recarregue a página do Opa!. Não há etapa de compilação.
-
-## Gerar um ZIP de instalação
-
-Com **Python 3** instalado:
-
-```sh
 npm run package
 ```
 
-Também é possível executar `python3 scripts/package.py`, ou `py scripts/package.py` no Windows. O arquivo é criado em `dist/opa-speedvideos-v0.8.6.zip`, com os arquivos da extensão, o guia de uso e a licença. Dependências, testes, fixtures e ferramentas de desenvolvimento ficam fora desse ZIP.
+O ZIP é gerado em `dist/`. As dependências npm são usadas apenas nos testes.
 
-Ao preparar uma nova versão, atualize `manifest.json`, `package.json`, `package-lock.json` e o rodapé de `options.html`. O empacotador lê a versão do manifesto.
+A versão 1.0.0 foi construída a partir dos arquivos `opa_speed_videos-v0.8.7-github.zip` e `Opa-Pendencias-v0.4.0.zip`. O código-fonte está em [a-v99/opa_speed_utils](https://github.com/a-v99/opa_speed_utils).
 
-Correções feitas em `displayTitle` nos catálogos incluídos são reaplicadas por ID após uma atualização do Drive. `titleOverrides` registra correções explícitas; nomes originais e links permanecem intactos. Os títulos individuais escolhidos nas opções ficam em `videoTitles` no armazenamento local e têm prioridade sobre o catálogo distribuído.
-
-## Estrutura e revisão
-
-| Arquivo ou pasta | Finalidade |
-| --- | --- |
-| `manifest.json` | Configuração da extensão e permissões. |
-| `background.js` | Armazenamento, migrações, permissões, registro do adaptador e consulta ao Drive. |
-| `content.js` | Botão no chat, painel e inserção no editor do Opa!. |
-| `core.js` | Validação dos links, organização dos dados, busca e composição da mensagem. |
-| `view.js` e `view.css` | Interface compartilhada entre popup e chat. |
-| `popup.*` | Menu aberto pelo ícone da extensão. |
-| `options.*` | Configuração da integração, mensagem, atualização e link do repositório. |
-| `catalog*.json` | Nomes e links públicos dos vídeos incluídos inicialmente. |
-| `tests/` | Testes e dados públicos de referência, sem o HTML de atendimentos reais. |
-| `scripts/` | Verificação local e criação do ZIP. |
-| `docs/` | Revisão de segurança e registro das verificações. |
-| `.github/workflows/check.yml` | Verificação e testes em pushes e pull requests, sem publicar ou alterar o repositório. |
-
-Para a análise arquivo por arquivo, comece por [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md). Todos os scripts executados pela extensão estão na raiz do repositório e entram no ZIP de instalação sem transformação.
-
-## Contribuições e licença
-
-O código está sob licença **MIT**. É possível clonar, adaptar e distribuir suas modificações, mantendo o aviso de licença. As orientações para contribuir estão em [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Os vídeos, marcas e demais materiais externos referenciados pertencem a seus respectivos responsáveis; a licença do código não concede direitos sobre esses conteúdos. As dependências de desenvolvimento mantêm suas próprias licenças.
+Consulte `docs/VERIFICACAO.md` para os testes e suas limitações.

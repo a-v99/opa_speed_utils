@@ -12,6 +12,9 @@ const initialCatalog = JSON.parse(source("catalog.json"));
 const stockCatalog = JSON.parse(source("catalog-estoque.json"));
 const financeCatalog = JSON.parse(source("catalog-financeiro.json"));
 const integrationsCatalog = JSON.parse(source("catalog-integracoes.json"));
+const fiscalCount = initialCatalog.items.length;
+const financeCount = financeCatalog.items.length;
+const integrationsCount = integrationsCatalog.items.length;
 const legacyFinanceFolderId = "1XGAO6zAHm89SjydOFn5VucEI4msZIoYg";
 const contractItems = financeCatalog.items.filter((item) => item.folderId === legacyFinanceFolderId);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -52,12 +55,21 @@ function workerHarness(initialStored = {}) {
     }, contains: async ({ origins }) => origins.every((p) => allowed.has(p)),
       remove: async ({ origins }) => { origins.forEach((p) => allowed.delete(p)); return true; }, onRemoved: eventHook(), onAdded: eventHook() },
     storage: { local: { get: async (keys) => {
+      if (keys == null) return clone(stored);
       const selected = typeof keys === "string" ? [keys] : keys;
       return Object.fromEntries(selected.filter((key) => key in stored).map((key) => [key, clone(stored[key])]));
     }, set: async (values) => {
       const changes = {};
       for (const [key, value] of Object.entries(values)) {
         changes[key] = { oldValue: stored[key], newValue: clone(value) }; stored[key] = clone(value);
+      }
+      hooks.storage.emit(changes, "local");
+    }, remove: async (keys) => {
+      const changes = {};
+      for (const key of Array.isArray(keys) ? keys : [keys]) {
+        if (!Object.hasOwn(stored, key)) continue;
+        changes[key] = { oldValue: stored[key] };
+        delete stored[key];
       }
       hooks.storage.emit(changes, "local");
     } }, onChanged: hooks.storage },
@@ -88,7 +100,7 @@ function workerHarness(initialStored = {}) {
       if (!used) reject(new Error("No message handler"));
     });
   }
-  return { send, stored, allowed, registered, injections, messages, network, permissionRequests, storageChanges: hooks.storage,
+  return { send, stored, allowed, registered, injections, messages, network, permissionRequests, storageChanges: hooks.storage, storageLocal: chrome.storage.local,
     lifecycle: async (name) => Promise.all([...chrome.runtime[name].listeners].map((fn) => fn({ reason: "update" }))),
     permissionEvent: async (name, origins) => Promise.all([...chrome.permissions[name].listeners].map((fn) => fn({ origins }))),
     setPermissionGranted: (value) => { permissionGranted = value; },
@@ -164,7 +176,7 @@ function pageHarness(url = `${origin}/atendimento/1`, html = fixture) {
   window.HTMLElement.prototype.getClientRects = function () {
     return this.id === "input_envio_msg" && !this.closest("[hidden]") ? [{ width: 300, height: 80 }] : [];
   };
-  const run = (name) => window.eval(source(name));
+  const run = (name) => vm.runInContext(source(name), dom.getInternalVMContext(), { filename: name });
   run("core.js"); run("view.js");
   const settle = () => new Promise((resolve) => window.setTimeout(resolve, 35));
   const send = (message) => {
@@ -179,7 +191,7 @@ function pageHarness(url = `${origin}/atendimento/1`, html = fixture) {
     setFolderHtml: (id, html) => { folderHtml.set(id, html); },
     setPermissionGranted: (value) => { permissionGranted = value; },
     setState: (next) => { state = next; }, setActiveUrl: (next) => { activeUrl = next; },
-    close: () => { window.__opaSpeedVideos?.destroy(); window.close(); } };
+    close: () => { window.__opaSpeedUtilsTodo?.destroy(); window.__opaSpeedVideos?.destroy(); window.close(); } };
 }
 function readableText(node) {
   if (node.nodeType === 3) return node.textContent;
@@ -187,13 +199,24 @@ function readableText(node) {
   return [...node.childNodes].map(readableText).join("");
 }
 
-test("manifest points to packaged files and restricts host access to Opa and optional Drive", () => {
+test("manifest keeps Opa tools scoped and enables only templates across websites and frames", () => {
   const manifest = JSON.parse(source("manifest.json"));
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.host_permissions, [opaPattern]);
   assert.deepEqual(manifest.optional_host_permissions, ["https://drive.google.com/*"]);
   assert.equal(manifest.permissions.includes("activeTab"), false);
-  assert.equal(manifest.content_scripts, undefined);
+  assert.equal(manifest.name, "Opa! Speed Utils");
+  assert.equal(manifest.version, "1.5.4");
+  const observer = manifest.content_scripts.find((entry) => entry.js?.includes("externa/observe.js"));
+  const bridge = manifest.content_scripts.find((entry) => entry.js?.includes("externa/bridge.js"));
+  assert.deepEqual(observer.matches, [opaPattern]); assert.equal(observer.world, "MAIN"); assert.equal(observer.run_at, "document_start");
+  assert.deepEqual(bridge.matches, [opaPattern]); assert.notEqual(bridge.world, "MAIN"); assert.equal(bridge.run_at, "document_start");
+  const templates = manifest.content_scripts.find((entry) => entry.js?.includes("templates/content.js"));
+  assert.deepEqual(templates.matches, ["http://*/*", "https://*/*"]);
+  assert.equal(templates.all_frames, true); assert.equal(templates.match_about_blank, true);
+  assert.ok(templates.js.every((name) => name.startsWith("templates/"))); assert.equal(templates.css, undefined);
+  assert.equal(manifest.content_scripts.filter((entry) => entry.js.includes("templates/content.js")).length, 1);
+  for (const entry of manifest.content_scripts) for (const name of [...entry.js, ...(entry.css || [])]) assert.ok(fs.existsSync(path.join(root, name)), name);
   for (const name of [manifest.background.service_worker, manifest.action.default_popup, manifest.options_page, "core.js", "view.js", "content.js", "catalog.json", "catalog-estoque.json", "catalog-financeiro.json", "catalog-integracoes.json", "view.css"]) {
     assert.ok(fs.existsSync(path.join(root, name)), name);
   }
@@ -204,11 +227,11 @@ test("manifest points to packaged files and restricts host access to Opa and opt
     document.defaultView.close();
   }
 });
-test("all 76 bundled links survive validation; duplicate and unsafe links are rejected", () => {
+test("all bundled fiscal links survive validation; duplicate and unsafe links are rejected", () => {
   const core = coreContext();
   const catalog = core.validateCatalog(initialCatalog);
-  assert.equal(catalog.items.length, 76);
-  for (let i = 0; i < 76; i++) assert.equal(catalog.items[i].url, initialCatalog.items[i].url);
+  assert.equal(catalog.items.length, fiscalCount);
+  for (let i = 0; i < fiscalCount; i++) assert.equal(catalog.items[i].url, initialCatalog.items[i].url);
   const duplicate = clone(initialCatalog); duplicate.items.push(duplicate.items[0]);
   assert.throws(() => core.validateCatalog(duplicate), /repetido/);
   for (const url of ["javascript:alert(1)", "https://example.com/file/d/xyz/view", "https://drive.google.com.evil.test/file/d/xyz/view", "https://user:pass@drive.google.com/file/d/xyz/view", "https://drive.google.com:8443/file/d/xyz/view"]) {
@@ -249,12 +272,12 @@ test("public-folder parser excludes subfolders and naming template; unreadable r
     const folder = document.createElement("a"); folder.href = "https://drive.google.com/drive/folders/revisar"; folder.textContent = "REVISAR";
     container.append(template, folder);
     const parsed = page.window.SpeedVideosCore.parsePublicFolder(container.innerHTML);
-    assert.equal(parsed.items.length, 76);
+    assert.equal(parsed.items.length, fiscalCount);
     assert.throws(() => page.window.SpeedVideosCore.parsePublicFolder("<p>Faça login</p>"), /catálogo anterior/);
     if (process.env.SPEEDVIDEOS_FOLDER_HTML) {
       const actualHtml = fs.readFileSync(process.env.SPEEDVIDEOS_FOLDER_HTML, "utf8");
       const actual = page.window.SpeedVideosCore.parsePublicFolder(actualHtml);
-      assert.equal(actual.items.length, 76);
+      assert.equal(actual.items.length, fiscalCount);
       assert.deepEqual([...actual.items.map((i) => i.id)].sort(), initialCatalog.items.map((i) => i.id).sort());
     }
   } finally { page.close(); }
@@ -262,7 +285,7 @@ test("public-folder parser excludes subfolders and naming template; unreadable r
 test("worker honors withheld Opa access and injects only the fixed exact origin", async () => {
   const worker = workerHarness();
   worker.allowed.delete(opaPattern);
-  assert.equal((await worker.send({ type: "SV_STATE" })).state.catalog.items.length, 76);
+  assert.equal((await worker.send({ type: "SV_STATE" })).state.catalog.items.length, fiscalCount);
   assert.equal((await worker.send({ type: "SV_SET_ORIGIN", origin })).ok, false);
   assert.equal(worker.stored.opaOrigin, undefined);
   worker.allowed.add(opaPattern);
@@ -328,6 +351,33 @@ test("fallback insertion preserves the draft and AI field, raises input, and nev
     assert.equal(page.document.getElementById("message_agent_smith_v2").value, "Rascunho da IA");
     assert.equal(page.send({ type: "SV_INSERT", text: "" }).ok, false);
     assert.equal(page.send({ type: "SV_INSERT", text: "a".repeat(10001) }).ok, false);
+  } finally { page.close(); }
+});
+test("videos mount on the new Opa composer and close when its ticket changes", async () => {
+  const page = pageHarness(`${origin}/customer-service/in-progress`, `
+    <main data-customer-service-id="ticket-a">
+      <div data-tutorial="chat-input-field">
+        <div id="modern-editor" contenteditable="true">Rascunho</div>
+        <div id="modern-actions"><button data-tutorial="chat-input-attach">Anexar</button></div>
+        <div><button data-tutorial="chat-input-send">Enviar</button></div>
+      </div>
+    </main>`);
+  try {
+    const editor = page.document.getElementById("modern-editor");
+    editor.getClientRects = () => [{ width: 300, height: 32 }];
+    const send = page.document.querySelector('[data-tutorial="chat-input-send"]');
+    let sends = 0; send.addEventListener("click", () => sends++);
+    page.run("layout.js"); page.run("content.js"); await page.settle();
+    const trigger = page.document.getElementById("opa-speedvideos-trigger");
+    assert.equal(trigger.parentElement.id, "modern-actions");
+    trigger.shadowRoot.querySelector("button").click(); await page.settle();
+    assert.ok(page.document.getElementById("opa-speedvideos-panel"));
+    page.document.querySelector("[data-customer-service-id]").dataset.customerServiceId = "ticket-b";
+    await page.settle();
+    assert.equal(page.document.getElementById("opa-speedvideos-panel"), null);
+    assert.equal(page.send({ type: "SV_INSERT", text: "Veja o vídeo" }).ok, true);
+    assert.equal(editor.textContent, "Rascunho Veja o vídeo");
+    assert.equal(sends, 0);
   } finally { page.close(); }
 });
 test("native editing inserts one plain-text line and produces only one input event", async () => {
@@ -429,7 +479,7 @@ test("chat button opens the catalog and inserting closes it with a draft ready f
     trigger.click(); await page.settle();
     const panel = page.document.getElementById("opa-speedvideos-panel");
     assert.ok(panel);
-    assert.equal(panel.shadowRoot.querySelectorAll(".sv-card").length, 76);
+    assert.equal(panel.shadowRoot.querySelectorAll(".sv-card").length, fiscalCount);
     assert.equal(trigger.getAttribute("aria-expanded"), "true");
     const url = panel.shadowRoot.querySelector(".sv-link").href;
     panel.shadowRoot.querySelector(".sv-primary").click(); await page.settle();
@@ -439,6 +489,49 @@ test("chat button opens the catalog and inserting closes it with a draft ready f
     assert.equal(page.document.activeElement.id, "input_envio_msg");
   } finally { page.close(); }
 });
+test("video search keeps keyboard events away from Opa shortcuts and preserves Escape", async () => {
+  const page = pageHarness();
+  try {
+    page.run("content.js");
+    const types = ["keydown", "keypress", "keyup"];
+    const shortcuts = [];
+    for (const type of types) {
+      page.window.addEventListener(type, (event) => shortcuts.push(event.key), true);
+    }
+    function press(target, type, keys) {
+      const event = new page.window.KeyboardEvent(type, { ...keys, bubbles: true, composed: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event;
+    }
+    await page.settle();
+    const trigger = page.document.getElementById("opa-speedvideos-trigger").shadowRoot.querySelector("button");
+    trigger.click(); await page.settle();
+    const panel = page.document.getElementById("opa-speedvideos-panel");
+    const search = panel.shadowRoot.querySelector('input[type="search"]');
+    assert.equal(panel.shadowRoot.activeElement, search);
+    const keys = [{ key: "n" }, { key: "C", shiftKey: true }, { key: "c", ctrlKey: true },
+      { key: "n", altKey: true }, { key: "n", metaKey: true }, { key: "F2" },
+      { key: "ArrowLeft" }, { key: "Backspace" }, { key: "Tab" }];
+    for (const type of types) {
+      for (const key of keys) assert.equal(press(search, type, key).defaultPrevented, false);
+    }
+    assert.deepEqual(shortcuts, []);
+    const initialCount = panel.shadowRoot.querySelectorAll(".sv-card").length;
+    search.value = "nota fiscal";
+    search.dispatchEvent(new page.window.InputEvent("input", { bubbles: true, composed: true }));
+    assert.ok(panel.shadowRoot.querySelectorAll(".sv-card").length < initialCount);
+    const sector = panel.shadowRoot.querySelector("select");
+    sector.focus();
+    press(sector, "keydown", { key: "c" });
+    assert.deepEqual(shortcuts, ["c"]);
+    search.focus();
+    assert.equal(press(search, "keydown", { key: "Escape" }).defaultPrevented, true);
+    assert.deepEqual(shortcuts, ["c"]);
+    assert.equal(page.document.getElementById("opa-speedvideos-panel"), null);
+    press(trigger, "keydown", { key: "n" });
+    assert.deepEqual(shortcuts, ["c", "n"]);
+  } finally { page.close(); }
+});
 test("catalog UI filters and inserts the selected link, and treats names as text", async () => {
   const page = pageHarness();
   try {
@@ -446,7 +539,7 @@ test("catalog UI filters and inserts the selected link, and treats names as text
     const container = page.document.createElement("div"); page.document.body.append(container);
     const state = (await page.window.SpeedVideosView.send({ type: "SV_STATE" })).state;
     const view = page.window.SpeedVideosView.mount(container, { state, onInsert: async (text) => { inserted = text; } });
-    assert.equal(container.querySelectorAll(".sv-card").length, 76);
+    assert.equal(container.querySelectorAll(".sv-card").length, fiscalCount);
     const search = container.querySelector('input[type="search"]'); search.value = "certificado a1";
     search.dispatchEvent(new page.window.Event("input"));
     assert.ok(container.querySelectorAll(".sv-card").length > 0);
@@ -503,7 +596,7 @@ test("worker remembers the selected area and rejects unknown areas", async () =>
   assert.equal((await worker.send({ type: "SV_SET_AREA", areaId: "comercial" })).ok, false);
   assert.equal(worker.stored.activeArea, "estoque");
   await worker.send({ type: "SV_SET_AREA", areaId: "fiscal" });
-  assert.equal((await worker.send({ type: "SV_STATE" })).state.catalog.items.length, 76);
+  assert.equal((await worker.send({ type: "SV_STATE" })).state.catalog.items.length, fiscalCount);
 });
 test("version 0.1 configuration, fiscal catalog, favorites and sync time survive the update", async () => {
   const worker = workerHarness();
@@ -518,6 +611,36 @@ test("version 0.1 configuration, fiscal catalog, favorites and sync time survive
   await worker.send({ type: "SV_SAVE_CATALOG", areaId: "estoque", catalog: stockCatalog });
   assert.equal((await worker.send({ type: "SV_STATE" })).state.catalogs.fiscal.snapshotDate, "2026-10-06");
 });
+test("new bundled videos appear in older saved catalogs while keeping settings and newer Drive snapshots", async () => {
+  const previous = clone(initialCatalog);
+  const released = previous.items.pop();
+  previous.itemCount = previous.items.length;
+  previous.snapshotDate = "2026-10-01";
+  const favorite = previous.items[0].id;
+  const storedOnly = clone(previous.items[0]);
+  storedOnly.id = "saved-only-video";
+  storedOnly.url = "https://drive.google.com/file/d/saved-only-video/view?usp=drive_web";
+  previous.items.push(storedOnly); previous.itemCount++;
+  const worker = workerHarness({ catalogs: { fiscal: previous }, favorites: [favorite], activeArea: "fiscal",
+    introduction: "Meu texto:", includeTitle: false, videoTitles: { [released.id]: "Título personalizado" },
+    lastSyncByArea: { fiscal: "2026-10-01T12:00:00Z" } });
+  const { state } = await worker.send({ type: "SV_STATE" });
+  assert.equal(state.catalog.items.filter((item) => item.id === released.id).length, 1);
+  assert.ok(state.catalog.items.some((item) => item.id === storedOnly.id));
+  assert.equal(state.catalog.items.find((item) => item.id === released.id).displayTitle, "Título personalizado");
+  assert.deepEqual(state.favorites, [favorite]);
+  assert.equal(state.includeTitle, false); assert.equal(state.introduction, "Meu texto:");
+  assert.equal(state.lastSync, "2026-10-01T12:00:00Z");
+  assert.equal(worker.stored.catalogs.fiscal.items.some((item) => item.id === released.id), false);
+  const restarted = workerHarness(worker.stored);
+  assert.equal((await restarted.send({ type: "SV_STATE" })).state.catalog.items.filter((item) => item.id === released.id).length, 1);
+
+  for (const snapshotDate of [initialCatalog.snapshotDate, "2099-01-01"]) {
+    const current = clone(previous); current.snapshotDate = snapshotDate;
+    const newer = workerHarness({ catalogs: { fiscal: current } });
+    assert.equal((await newer.send({ type: "SV_STATE" })).state.catalog.items.some((item) => item.id === released.id), false);
+  }
+});
 test("stock fetch uses the stock folder and its update cannot overwrite the fiscal catalog", async () => {
   const worker = workerHarness(); worker.allowed.add("https://drive.google.com/*");
   worker.setFolderResponse({ ok: true, url: "https://drive.google.com/embeddedfolderview", text: async () => "<p>fixture</p>" });
@@ -528,7 +651,7 @@ test("stock fetch uses the stock folder and its update cannot overwrite the fisc
   assert.equal(worker.stored.catalogs.estoque.itemCount, 184);
   assert.equal(worker.stored.catalogs.fiscal, undefined);
   const { state } = await worker.send({ type: "SV_STATE" });
-  assert.equal(state.catalogs.fiscal.items.length, 76);
+  assert.equal(state.catalogs.fiscal.items.length, fiscalCount);
   assert.equal(state.catalogs.estoque.items.length, 184);
 });
 test("simultaneous area updates and favorites preserve both catalogs", async () => {
@@ -539,7 +662,7 @@ test("simultaneous area updates and favorites preserve both catalogs", async () 
     worker.send({ type: "SV_FAVORITE", id: initialCatalog.items[0].id }),
     worker.send({ type: "SV_FAVORITE", id: stockCatalog.items[0].id })
   ]);
-  assert.equal(worker.stored.catalogs.fiscal.itemCount, 76);
+  assert.equal(worker.stored.catalogs.fiscal.itemCount, fiscalCount);
   assert.equal(worker.stored.catalogs.estoque.itemCount, 184);
   assert.ok(worker.stored.favorites.includes(initialCatalog.items[0].id));
   assert.ok(worker.stored.favorites.includes(stockCatalog.items[0].id));
@@ -551,7 +674,7 @@ test("chat area switch clears fiscal filters and inserts a stock link", async ()
     page.document.getElementById("opa-speedvideos-trigger").shadowRoot.querySelector("button").click(); await page.settle();
     const panel = page.document.getElementById("opa-speedvideos-panel").shadowRoot;
     const input = panel.querySelector('input[type="search"]'); input.value = "nfcom"; input.dispatchEvent(new page.window.Event("input"));
-    assert.ok(panel.querySelectorAll(".sv-card").length < 76);
+    assert.ok(panel.querySelectorAll(".sv-card").length < fiscalCount);
     const favorites = panel.querySelector('input[type="checkbox"]'); favorites.checked = true;
     favorites.dispatchEvent(new page.window.Event("change"));
     const sector = panel.querySelector(".sv-sector-select"); sector.value = "estoque";
@@ -583,6 +706,115 @@ test("popup has a sector dropdown and retains favorites when switching back", as
     favorites.dispatchEvent(new page.window.Event("change"));
     assert.equal(page.document.querySelectorAll(".sv-card").length, 1);
     assert.equal(page.document.querySelector(".sv-link").href, firstId);
+  } finally { page.close(); }
+});
+const usefulFiscalLinks = [
+  ["Link PowerBI NFS-e", "https://app.powerbi.com/view?r=eyJrIjoiNGQ4YTcxNmMtMzdhNC00Mzc5LTllM2EtMjY1MTM3NWQyZDgyIiwidCI6IjZmNDlhYTQzLTgyMmEtNGMyMC05NjcwLWRiNzcwMGJmMWViMCJ9&pageName=608609c2e0a53d7a3c6e"],
+  ["Link Portal NFCom", "https://dfe-portal.svrs.rs.gov.br/Nfcom"],
+  ["Link Consulta NF-e", "https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g="],
+  ["Link Cadastro Centralizado de Contribuintes — CCC", "https://dfe-portal.svrs.rs.gov.br/NFE/CCC"]
+];
+test("useful links copy only the exact URL in the popup and chat without inserting or sending", async () => {
+  for (const inChat of [false, true]) {
+    const page = inChat ? pageHarness() : pageHarness(`${origin}/chat`, '<main id="app"></main>');
+    try {
+      const copied = [];
+      Object.defineProperty(page.window.navigator, "clipboard", { value: { writeText: async (text) => copied.push(text) } });
+      let sent = 0;
+      if (inChat) {
+        page.document.getElementById("input_envio_msg").textContent = "Rascunho preservado";
+        page.document.getElementById("fixture-send").addEventListener("click", () => sent++);
+      }
+      page.run(inChat ? "content.js" : "popup.js"); await page.settle();
+      if (inChat) {
+        page.document.getElementById("opa-speedvideos-trigger").shadowRoot.querySelector("button").click(); await page.settle();
+      }
+      const root = inChat ? page.document.getElementById("opa-speedvideos-panel").shadowRoot : page.document;
+      const menu = root.querySelector(".sv-useful-links");
+      const toggle = menu.querySelector("summary");
+      assert.equal(menu.hidden, false);
+      const buttons = [...menu.querySelectorAll("button")];
+      assert.deepEqual(buttons.map((button) => button.textContent), usefulFiscalLinks.map(([label]) => label));
+      assert.equal(menu.textContent.includes("https://"), false);
+      assert.equal(menu.querySelector("a"), null);
+      for (const [index, [, url]] of usefulFiscalLinks.entries()) {
+        toggle.click(); assert.equal(menu.open, true);
+        buttons[index].click(); await page.settle();
+        assert.equal(copied.at(-1), url);
+        assert.equal(menu.open, false);
+        assert.equal(root.activeElement, toggle);
+        assert.equal(root.querySelector(".sv-status").textContent, "Link copiado.");
+      }
+      assert.equal(copied.length, 4); assert.equal(sent, 0);
+      assert.equal(page.requests.some((request) => request.type === "SV_INSERT" || request.type === "SV_FETCH_FOLDER"), false);
+      if (inChat) assert.equal(page.document.getElementById("input_envio_msg").textContent, "Rascunho preservado");
+    } finally { page.close(); }
+  }
+});
+test("useful links are exclusive to Fiscal and close when switching sectors or to a personal folder", async () => {
+  const page = pageHarness(`${origin}/chat`, '<main id="app"></main>');
+  try {
+    const state = (await page.window.SpeedVideosView.send({ type: "SV_STATE" })).state;
+    const folder = page.window.SpeedVideosCore.personalFolderFromUrl("https://drive.google.com/drive/folders/my-fiscal", "Fiscal");
+    state.personalFolders = [folder]; state.catalogs[folder.id] = clone(initialCatalog); page.setState(state);
+    page.run("popup.js"); await page.settle();
+    const menu = page.document.querySelector(".sv-useful-links");
+    const select = page.document.querySelector(".sv-sector-select");
+    for (const areaId of ["estoque", "financeiro", "integracoes", folder.id]) {
+      menu.querySelector("summary").click(); assert.equal(menu.open, true);
+      select.value = areaId; select.dispatchEvent(new page.window.Event("change")); await page.settle();
+      assert.equal(menu.hidden, true); assert.equal(menu.open, false);
+      select.value = "fiscal"; select.dispatchEvent(new page.window.Event("change")); await page.settle();
+      assert.equal(menu.hidden, false); assert.equal(menu.open, false);
+    }
+  } finally { page.close(); }
+});
+test("useful links close on outside clicks and Escape closes the menu before the chat panel", async () => {
+  const page = pageHarness();
+  try {
+    page.run("content.js"); await page.settle();
+    page.document.getElementById("opa-speedvideos-trigger").shadowRoot.querySelector("button").click(); await page.settle();
+    const panel = page.document.getElementById("opa-speedvideos-panel");
+    const root = panel.shadowRoot;
+    const menu = root.querySelector(".sv-useful-links");
+    const toggle = menu.querySelector("summary");
+    toggle.click();
+    toggle.dispatchEvent(new page.window.Event("pointerdown", { bubbles: true, composed: true }));
+    assert.equal(menu.open, true);
+    root.querySelector('input[type="search"]').dispatchEvent(new page.window.Event("pointerdown", { bubbles: true, composed: true }));
+    assert.equal(menu.open, false); assert.equal(panel.isConnected, true);
+    toggle.click();
+    toggle.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    assert.equal(menu.open, false); assert.equal(panel.isConnected, true); assert.equal(root.activeElement, toggle);
+    toggle.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    assert.equal(panel.isConnected, false);
+  } finally { page.close(); }
+});
+test("useful link copy reports clipboard failures and preserves exact URLs with the copy fallback", async () => {
+  const page = pageHarness(`${origin}/chat`, '<main id="app"></main>');
+  try {
+    Object.defineProperty(page.window.navigator, "clipboard", { configurable: true,
+      value: { writeText: async () => { throw new Error("Cópia bloqueada pelo navegador."); } } });
+    page.run("popup.js"); await page.settle();
+    const menu = page.document.querySelector(".sv-useful-links");
+    menu.querySelector("summary").click(); menu.querySelector("button").click(); await page.settle();
+    const feedback = page.document.querySelector(".sv-status");
+    assert.equal(feedback.dataset.error, "true"); assert.equal(feedback.textContent, "Cópia bloqueada pelo navegador.");
+    delete page.window.navigator.clipboard;
+    let copied;
+    page.document.execCommand = (command) => {
+      assert.equal(command, "copy");
+      const input = page.document.querySelector("textarea");
+      copied = input.value.slice(input.selectionStart, input.selectionEnd); return true;
+    };
+    menu.querySelector("summary").click(); menu.querySelectorAll("button")[2].click(); await page.settle();
+    assert.equal(copied, usefulFiscalLinks[2][1]);
+    assert.equal(feedback.dataset.error, "false"); assert.equal(feedback.textContent, "Link copiado.");
+    assert.equal(page.document.querySelector("textarea"), null);
+    assert.equal(page.document.activeElement, menu.querySelector("summary"));
+    menu.querySelector("summary").click();
+    menu.querySelector("summary").dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.equal(menu.open, false);
   } finally { page.close(); }
 });
 test("options refreshes only the chosen area and displays its own count and source", async () => {
@@ -621,7 +853,7 @@ test("refresh button discovers new videos in both folders while preserving area,
     button.click(); button.click();
     assert.equal(button.disabled, true); await page.settle();
     const state = (await page.window.SpeedVideosView.send({ type: "SV_STATE" })).state;
-    assert.equal(state.catalogs.fiscal.items.length, 77); assert.equal(state.catalogs.estoque.items.length, 185);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, 185);
     assert.equal(state.activeArea, "fiscal"); assert.equal(input.value, "nfcom");
     assert.ok(state.catalogs.fiscal.items.some((item) => item.id === "mock-new-fiscal"));
     assert.ok(state.catalogs.estoque.items.some((item) => item.id === "mock-new-estoque"));
@@ -663,7 +895,7 @@ test("a failed folder preserves its catalog while the other folder receives new 
     page.setRemoteCatalog("estoque", withNewVideo(stockCatalog, "estoque"));
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, 76); assert.equal(state.catalogs.estoque.items.length, 185);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, 185);
     assert.equal(page.requests.filter((r) => r.type === "SV_SAVE_CATALOG").length, coreContext().areas.length - 1);
     const status = page.document.querySelector(".sv-status");
     assert.equal(status.dataset.error, "true"); assert.match(status.textContent, /Fiscal: atualização falhou/);
@@ -679,7 +911,7 @@ test("empty or login responses never erase a saved catalog", async () => {
     page.setRemoteHtml("integracoes", "");
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, 76); assert.equal(state.catalogs.estoque.items.length, 184);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, 184);
     assert.equal(page.requests.filter((r) => r.type === "SV_SAVE_CATALOG").length, 0);
     assert.equal(page.document.querySelector(".sv-status").dataset.error, "true");
   } finally { page.close(); }
@@ -724,6 +956,7 @@ test("a new install automatically activates the fixed Opa without requesting per
   assert.equal(worker.stored.opaOrigin, origin);
   assert.equal(worker.registered.size, 1);
   assert.equal([...worker.registered.values()][0].matches.join(","), opaPattern);
+  assert.equal([...worker.registered.values()][0].runAt, "document_start");
   assert.deepEqual(worker.injections.map((entry) => entry.target.tabId), [1]);
   assert.equal(worker.permissionRequests.length, 0);
   assert.equal(worker.network.length, 0);
@@ -775,8 +1008,8 @@ test("even extension pages cannot configure HTTP, other hosts, alternate ports o
 
 test("all worker actions reject unrelated hosts and subframes before requesting access or changing data", async () => {
   const worker = workerHarness();
-  for (const type of ["SV_STATE", "SV_SET_AREA", "SV_FAVORITE", "SV_REQUEST_DRIVE", "SV_FETCH_FOLDER", "SV_SAVE_CATALOG", "SV_SET_VIDEO_TITLE", "SV_RESET_VIDEO_TITLE", "SV_OPTIONS"]) {
-    const message = { type, areaId: "estoque", id: initialCatalog.items[0].id, catalog: stockCatalog };
+  for (const type of ["SV_STATE", "SV_SET_AREA", "SV_FAVORITE", "SV_SET_INCLUDE_TITLE", "SV_REQUEST_DRIVE", "SV_FETCH_FOLDER", "SV_SAVE_CATALOG", "SV_SET_VIDEO_TITLE", "SV_RESET_VIDEO_TITLE", "SV_OPTIONS"]) {
+    const message = { type, areaId: "estoque", id: initialCatalog.items[0].id, catalog: stockCatalog, includeTitle: false };
     for (const url of ["https://other.example/chat", `${origin}:8443/chat`, "http://suporte.ixcsoft.com.br/chat"]) {
       assert.equal((await worker.send(message, url, { tab: { id: 1 }, frameId: 0 })).ok, false);
     }
@@ -867,7 +1100,7 @@ test("a failed required subfolder retains the entire saved sector while the othe
     page.setRemoteCatalog("fiscal", withNewVideo(initialCatalog, "fiscal"));
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, 77); assert.equal(state.catalogs.estoque.items.length, 184);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, 184);
     assert.equal(page.requests.filter((request) => request.type === "SV_SAVE_CATALOG" && request.areaId === "estoque").length, 0);
     assert.match(page.document.querySelector(".sv-status").textContent, /Subpasta restrita/);
   } finally { page.close(); }
@@ -986,7 +1219,8 @@ test("full tree refresh matches the public Oct 8 snapshots and excludes review f
     assert.equal(result.failed.length, 0);
     for (const [areaId, expected] of [["fiscal", initialCatalog], ["estoque", stockCatalog], ["financeiro", financeCatalog], ["integracoes", integrationsCatalog]]) {
       const catalog = result.state.catalogs[areaId];
-      assert.deepEqual([...catalog.items.map((item) => item.id)].sort(), expected.items.map((item) => item.id).sort());
+      const expectedIds = index.find((area) => area.areaId === areaId)?.expectedItemIds || expected.items.map((item) => item.id);
+      assert.deepEqual([...catalog.items.map((item) => item.id)].sort(), [...expectedIds].sort());
       assert.equal(catalog.ignoredFolders.length, areaId === "financeiro" ? 0 : 1);
       assert.ok(catalog.items.every((item) => !/\.pdf$/i.test(item.originalFilename)));
     }
@@ -996,13 +1230,13 @@ test("full tree refresh matches the public Oct 8 snapshots and excludes review f
   } finally { page.close(); }
 });
 
-test("finance catalog preserves 290 public links from the main root, including all 31 contracts", () => {
+test("finance catalog preserves all bundled public links from the main root, including all 31 contracts", () => {
   const core = coreContext(); const catalog = core.validateCatalog(financeCatalog, "financeiro");
-  assert.equal(catalog.items.length, 290); assert.equal(catalog.source.folderId, "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC");
+  assert.equal(catalog.items.length, financeCount); assert.equal(catalog.source.folderId, "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC");
   assert.equal(catalog.source.name, "2026 Financeiro - Speed Videos Suporte");
-  assert.equal(catalog.folders.length, 33); assert.equal(contractItems.length, 31);
+  assert.equal(catalog.folders.length, financeCatalog.folders.length); assert.equal(contractItems.length, 31);
   assert.ok(catalog.items.some((entry) => entry.folderPath.split(" / ").length === 4));
-  for (let index = 0; index < 290; index++) assert.equal(catalog.items[index].url, financeCatalog.items[index].url);
+  for (let index = 0; index < financeCount; index++) assert.equal(catalog.items[index].url, financeCatalog.items[index].url);
   const item = core.itemFromFile("[Contratos | Descontos] Como configurar o desconto.mp4", "https://drive.google.com/file/d/finance-test/view", "Financeiro");
   assert.equal(item.title, "Como configurar o desconto"); assert.equal(item.topic, "Contratos | Descontos");
   assert.equal(core.messageFor(item, true, "Confira este tutorial:"), "Confira este tutorial: Contratos | Descontos | Como configurar o desconto - https://drive.google.com/file/d/finance-test/view");
@@ -1015,10 +1249,10 @@ test("a version 0.4 installation gains Finance without replacing existing catalo
   const worker = workerHarness(previous); await worker.lifecycle("onInstalled");
   assert.deepEqual(worker.stored, previous);
   const { state } = await worker.send({ type: "SV_STATE" });
-  assert.equal(state.catalogs.financeiro.items.length, 290); assert.equal(state.activeArea, "estoque");
+  assert.equal(state.catalogs.financeiro.items.length, financeCount); assert.equal(state.activeArea, "estoque");
   assert.equal(state.introduction, "Minha mensagem:");
   const selected = await worker.send({ type: "SV_SET_AREA", areaId: "financeiro" });
-  assert.equal(selected.ok, true); assert.equal(selected.state.catalog.items.length, 290);
+  assert.equal(selected.ok, true); assert.equal(selected.state.catalog.items.length, financeCount);
   await worker.send({ type: "SV_FAVORITE", id: financeCatalog.items[0].id });
   assert.ok(worker.stored.favorites.includes(stockCatalog.items[0].id)); assert.ok(worker.stored.favorites.includes(financeCatalog.items[0].id));
   await worker.send({ type: "SV_SAVE_CATALOG", areaId: "financeiro", catalog: financeCatalog });
@@ -1063,7 +1297,7 @@ test("options offers Finance and refreshes that sector without touching the othe
     page.window.chrome.permissions = { request: async () => true }; page.run("options.js"); await page.settle();
     const sector = page.document.getElementById("catalog-area"); assert.equal(sector.options.length, coreContext().areas.length);
     sector.value = "financeiro"; sector.dispatchEvent(new page.window.Event("change"));
-    assert.match(page.document.getElementById("catalog-info").textContent, /Financeiro: 290/);
+    assert.match(page.document.getElementById("catalog-info").textContent, new RegExp("Financeiro: " + financeCount));
     assert.equal(page.document.getElementById("folder-link").textContent, "2026 Financeiro - Speed Videos Suporte");
     assert.equal(page.document.getElementById("folder-link").href, financeCatalog.source.url);
     page.document.getElementById("update").click(); await page.settle();
@@ -1091,7 +1325,7 @@ test("version 0.5 cached Finance remains readable before lifecycle migration wit
   assert.equal(response.ok, true);
   const state = response.state;
   assert.equal(state.catalog.source.folderId, financeCatalog.source.folderId);
-  assert.equal(state.catalog.itemCount, 290); assert.equal(state.lastSync, null);
+  assert.equal(state.catalog.itemCount, financeCount); assert.equal(state.lastSync, null);
   assert.equal(state.activeArea, "financeiro"); assert.equal(state.introduction, previous.introduction);
   assert.deepEqual([...state.favorites], previous.favorites);
   assert.equal(state.lastSyncByArea.fiscal, previous.lastSyncByArea.fiscal);
@@ -1108,19 +1342,19 @@ test("updating version 0.5 replaces only the contracts catalog and its sync date
   assert.equal(worker.registered.size, 0); assert.equal(worker.injections.length, 0);
   assert.equal(worker.permissionRequests.length, 0); assert.equal(worker.network.length, 0);
   const state = (await worker.send({ type: "SV_STATE" })).state;
-  assert.equal(state.catalog.itemCount, 290); assert.equal(state.opaOrigin, "");
+  assert.equal(state.catalog.itemCount, financeCount); assert.equal(state.opaOrigin, "");
 });
 
 test("startup migrates old Finance once and preserves later full-root updates on the next startup", async () => {
   const previous = legacyFinanceStorage(); const worker = workerHarness(previous);
   await worker.lifecycle("onStartup");
   assert.equal(worker.stored.catalogs.financeiro.source.folderId, financeCatalog.source.folderId);
-  assert.equal(worker.stored.catalogs.financeiro.itemCount, 290);
+  assert.equal(worker.stored.catalogs.financeiro.itemCount, financeCount);
   const updated = withNewVideo(financeCatalog, "financeiro");
   assert.equal((await worker.send({ type: "SV_SAVE_CATALOG", areaId: "financeiro", catalog: updated })).ok, true);
   const saved = clone(worker.stored); await worker.lifecycle("onStartup");
   assert.deepEqual(worker.stored, saved);
-  assert.equal(worker.stored.catalogs.financeiro.itemCount, 291);
+  assert.equal(worker.stored.catalogs.financeiro.itemCount, financeCount + 1);
   assert.deepEqual(worker.stored.favorites, previous.favorites); assert.equal(worker.stored.introduction, previous.introduction);
   assert.equal(worker.injections.length, 0); assert.equal(worker.network.length, 0);
 });
@@ -1150,9 +1384,53 @@ function connectedPage(worker, html = '<main id="app"></main>', inChat = false) 
       inChat ? { tab: { id: 1 }, frameId: 0 } : {});
   };
   page.window.chrome.storage.onChanged = worker.storageChanges;
+  page.window.chrome.storage.local = worker.storageLocal;
   page.window.chrome.permissions = { request: async () => (await worker.send({ type: "SV_REQUEST_DRIVE" })).granted };
   return page;
 }
+
+test("video insertion remembers the format between chat openings and shares it with the popup", async () => {
+  const worker = workerHarness({ introduction: "Confira:" });
+  const write = Promise.withResolvers();
+  const save = worker.storageLocal.set;
+  worker.storageLocal.set = async (values) => {
+    if (values.includeTitle === false) await write.promise;
+    return save(values);
+  };
+  const page = connectedPage(worker, fixture, true);
+  const popup = connectedPage(worker);
+  const checkbox = (root) => root.querySelector(".sv-controls > .sv-check > input");
+  try {
+    page.run("content.js"); await page.settle();
+    const trigger = page.document.getElementById("opa-speedvideos-trigger").shadowRoot.querySelector("button");
+    const panel = () => page.document.getElementById("opa-speedvideos-panel")?.shadowRoot;
+    trigger.click(); await page.settle();
+    assert.equal(checkbox(panel()).checked, true);
+
+    const url = panel().querySelector(".sv-link").href;
+    checkbox(panel()).click();
+    panel().querySelector(".sv-primary").click();
+    assert.equal(panel(), undefined);
+    assert.equal(page.document.getElementById("input_envio_msg").textContent, url);
+    trigger.click(); await page.settle();
+    assert.notEqual(panel() && checkbox(panel()).checked, true);
+    write.resolve(); await page.settle();
+    assert.equal(checkbox(panel()).checked, false);
+    assert.equal(worker.stored.includeTitle, false);
+    const restarted = workerHarness(worker.stored);
+    assert.equal((await restarted.send({ type: "SV_STATE" })).state.includeTitle, false);
+
+    popup.run("popup.js"); await popup.settle();
+    assert.equal(checkbox(popup.document).checked, false);
+    checkbox(popup.document).click(); await popup.settle();
+    assert.equal(checkbox(panel()).checked, true);
+    trigger.click();
+    trigger.click(); await page.settle();
+    assert.equal(checkbox(panel()).checked, true);
+    assert.equal(worker.stored.includeTitle, true);
+  } finally { write.resolve(); page.close(); popup.close(); }
+});
+
 function setPublicPage(worker, folderId, items = [], folders = []) {
   worker.setFolderResponse({ ok: true, url: "https://drive.google.com/embeddedfolderview",
     text: async () => folderPage(items, folders) }, folderId);
@@ -1418,11 +1696,11 @@ test("options starts on a personal catalog and refreshes it without replacing fi
   } finally { popup.close(); page?.close(); }
 });
 
-test("Integrations is the fourth bundled sector with all 146 eligible links and an excluded review folder", () => {
+test("Integrations is the fourth bundled sector with all eligible bundled links and an excluded review folder", () => {
   const core = coreContext(); const catalog = core.validateCatalog(integrationsCatalog, "integracoes");
   assert.equal(core.areas.length, 4); assert.equal(core.areas[3].label, "Integrações Gerais");
   assert.equal(catalog.source.folderId, "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK");
-  assert.equal(catalog.items.length, 146); assert.equal(catalog.folders.length, 1);
+  assert.equal(catalog.items.length, integrationsCount); assert.equal(catalog.folders.length, 1);
   assert.equal(catalog.ignoredFolders.length, 1);
   assert.ok(core.isIgnoredFolder(catalog.ignoredFolders[0].name));
   for (let i = 0; i < catalog.items.length; i++) assert.equal(catalog.items[i].url, integrationsCatalog.items[i].url);
@@ -1464,7 +1742,7 @@ test("a 0.7 installation gains Integrations without modifying its saved catalogs
   const worker = workerHarness(old.stored); const previous = clone(old.stored);
   await worker.lifecycle("onInstalled");
   const state = (await worker.send({ type: "SV_STATE" })).state;
-  assert.equal(state.catalogs.integracoes.items.length, 146); assert.equal(state.activeArea, old.other.id);
+  assert.equal(state.catalogs.integracoes.items.length, integrationsCount); assert.equal(state.activeArea, old.other.id);
   assert.equal(state.personalFolders.length, 1); assert.equal(state.opaOrigin, "");
   assert.equal(state.introduction, previous.introduction); assert.deepEqual(worker.stored, previous);
 });
@@ -1493,10 +1771,10 @@ test("promotion retains an existing fixed Integration catalog and uses the bundl
   const previous = previousPersonalIntegrations(); previous.stored.catalogs.integracoes = clone(integrationsCatalog);
   previous.stored.lastSyncByArea.integracoes = "2026-10-08T15:00:00Z";
   const worker = workerHarness(previous.stored); await worker.lifecycle("onInstalled");
-  assert.equal(worker.stored.catalogs.integracoes.items.length, 146);
+  assert.equal(worker.stored.catalogs.integracoes.items.length, integrationsCount);
   assert.equal(worker.stored.lastSyncByArea.integracoes, "2026-10-08T15:00:00Z");
   const empty = previousPersonalIntegrations([]); const emptyWorker = workerHarness(empty.stored);
-  assert.equal((await emptyWorker.send({ type: "SV_STATE" })).state.catalog.items.length, 146);
+  assert.equal((await emptyWorker.send({ type: "SV_STATE" })).state.catalog.items.length, integrationsCount);
   assert.equal(emptyWorker.stored.lastSyncByArea.integracoes, null);
   assert.equal(emptyWorker.stored.personalFolders.length, 1);
 });
@@ -1512,7 +1790,7 @@ test("Integration refresh discovers a new video, excludes the review folder and 
       [{ id: integrationsCatalog.ignoredFolders[0].folderId, name: integrationsCatalog.ignoredFolders[0].name }]);
     await worker.send({ type: "SV_REQUEST_DRIVE" });
     const catalog = await page.window.SpeedVideosView.readCatalogTree(area);
-    assert.equal(catalog.items.length, 147); assert.equal(catalog.ignoredFolders.length, 1);
+    assert.equal(catalog.items.length, integrationsCount + 1); assert.equal(catalog.ignoredFolders.length, 1);
     assert.equal(worker.network.length, 1);
     const saved = await worker.send({ type: "SV_SAVE_CATALOG", areaId: area.id, catalog, scanId: catalog.scanId });
     assert.equal(saved.ok, true); assert.equal(worker.stored.catalogs.fiscal, undefined);
@@ -1563,7 +1841,7 @@ test("disposal markers are ignored while deletion tutorials and API DELETE remai
   const previous = clone(integrationsCatalog);
   previous.items.push({ id: "disposal-example", originalFilename: "DELETAR", url });
   const cleaned = core.validateCatalog(previous, "integracoes");
-  assert.equal(cleaned.items.length, 146); assert.equal(cleaned.itemCount, 146);
+  assert.equal(cleaned.items.length, integrationsCount); assert.equal(cleaned.itemCount, integrationsCount);
 });
 
 test("catalog-file title corrections survive cached data and a complete Drive refresh", async () => {
@@ -1643,7 +1921,7 @@ test("concurrent title edits, favorite changes and a refresh preserve all prefer
   ]);
   assert.ok(results.every((result) => result.ok));
   const state = (await worker.send({ type: "SV_STATE" })).state;
-  assert.equal(state.catalogs.fiscal.items.length, 77);
+  assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1);
   assert.equal(state.videoTitles[first.id], "Primeiro título"); assert.equal(state.videoTitles[second.id], "Segundo título");
   assert.deepEqual(state.favorites, [first.id]); assert.equal(state.introduction, "Meu texto:"); assert.equal(state.opaOrigin, "");
 });
@@ -1667,7 +1945,7 @@ test("options selects a folder and video, edits its title and updates an already
     page.run("options.js"); popup.run("popup.js"); await page.settle();
     const area = page.document.getElementById("video-title-area");
     assert.equal(area.options.length, 4); area.value = "financeiro"; area.dispatchEvent(new page.window.Event("change"));
-    assert.equal(page.document.getElementById("video-title-video").options.length, 290);
+    assert.equal(page.document.getElementById("video-title-video").options.length, financeCount);
     area.value = "estoque"; area.dispatchEvent(new page.window.Event("change"));
     const videoSelect = page.document.getElementById("video-title-video");
     const item = stockCatalog.items.find((item) => item.originalFilename === "2. Tipo de documento (1).mp4");
@@ -1725,4 +2003,211 @@ test("options handles a personal folder with no videos without enabling title ac
     }
     assert.match(page.document.getElementById("video-title-video").textContent, /ainda não tem vídeos/);
   } finally { setup.close(); page?.close(); }
+});
+
+const todoKey = (id) => "opa-todo/ticket/" + id;
+const todoChange = (ticketId, action, value, taskId) => ({ type: "opa-todo/change", ticketId, action, value, taskId });
+const combinedFixture = fixture + `<div class="list"><div class="list_dados">
+  <div class="chat" data-id="ticket-a"><div class="corpo"><div class="title">Cliente A</div><div class="tags"><span>Tag do Opa A</span></div></div></div>
+  <div class="chat" data-id="ticket-b"><div class="corpo"><div class="title">Cliente B</div><div class="tags"><span>Tag do Opa B</span></div></div></div>
+</div></div><aside class="dialog_panel" data-id="ticket-a"><div class="tags">Tag da lateral</div><div class="observacao" data-atend-id="ticket-a">Observações</div></aside>`;
+function combinedPage(worker) {
+  const page = connectedPage(worker, combinedFixture, true);
+  page.run("pendencias/settings.js"); page.run("pendencias/content.js"); page.run("content.js");
+  return page;
+}
+
+test("updating clears the former external-pending attendant selection", async () => {
+  const key = "opa-utils/external-agent";
+  const worker = workerHarness({ [key]: "former-agent" });
+  await worker.lifecycle("onInstalled");
+  assert.equal(Object.hasOwn(worker.stored, key), false);
+});
+
+test("new Utils installs with four video catalogs, default presets and an empty checklist", async () => {
+  const worker = workerHarness(); await worker.lifecycle("onInstalled");
+  const todo = await worker.send({ type: "SU_TODO_STATE" });
+  assert.equal(todo.ok, true); assert.equal(todo.state.enabled, true);
+  assert.equal(todo.state.tickets.length, 0); assert.equal(todo.state.presets.length, 4);
+  const videos = (await worker.send({ type: "SV_STATE" })).state;
+  assert.equal(Object.keys(videos.catalogs).length, 4);
+  assert.equal(Object.values(videos.catalogs).reduce((total, catalog) => total + catalog.items.length, 0), fiscalCount + stockCatalog.items.length + financeCount + integrationsCount);
+  assert.equal(source("options.html").includes('id="import-backup"'), false);
+});
+
+test("one worker preserves concurrent checklist writes and video preferences across restart", async () => {
+  const worker = workerHarness();
+  const video = initialCatalog.items[0];
+  const actions = Array.from({ length: 12 }, (_, index) => worker.send(todoChange(index % 2 ? "ticket-a" : "ticket-b", "add", "Tarefa " + index)));
+  actions.push(worker.send({ type: "SV_FAVORITE", id: video.id }), worker.send({ type: "SV_SET_MESSAGE", introduction: "Veja o passo a passo" }));
+  assert.equal((await Promise.all(actions)).every((result) => result.ok), true);
+  assert.equal(worker.stored[todoKey("ticket-a")].length, 6); assert.equal(worker.stored[todoKey("ticket-b")].length, 6);
+  const first = worker.stored[todoKey("ticket-a")][0];
+  assert.equal((await worker.send(todoChange("ticket-a", "complete", true, first.id))).ok, true);
+  const restarted = workerHarness(worker.stored);
+  assert.equal((await restarted.send({ type: "SU_TODO_STATE" })).state.tickets.flatMap((ticket) => ticket.tasks).filter((task) => task.done).length, 1);
+  const state = (await restarted.send({ type: "SV_STATE" })).state;
+  assert.deepEqual(clone(state.favorites), [video.id]); assert.equal(state.introduction, "Veja o passo a passo");
+});
+
+test("custom quick tags add and remove independently from tasks and video data", async () => {
+  const worker = workerHarness({ favorites: [initialCatalog.items[0].id] });
+  await worker.send(todoChange("ticket-a", "preset-add", "Conferir XML"));
+  const custom = worker.stored["opa-todo/presets"].find((item) => item.label === "Conferir XML");
+  assert.ok(custom);
+  assert.equal((await worker.send(todoChange("ticket-a", "preset-add", "conferir xml"))).ok, false);
+  await worker.send(todoChange("ticket-a", "preset", custom.id));
+  await worker.send(todoChange("ticket-a", "preset", custom.id));
+  assert.equal(worker.stored[todoKey("ticket-a")].length, 1);
+  await worker.send(todoChange("ticket-a", "preset-remove", custom.id));
+  assert.equal(worker.stored["opa-todo/presets"].some((item) => item.id === custom.id), false);
+  assert.equal(worker.stored[todoKey("ticket-a")][0].label, "Conferir XML");
+  await worker.send(todoChange("ticket-a", "remove", undefined, "preset:" + custom.id));
+  assert.equal(Object.hasOwn(worker.stored, todoKey("ticket-a")), false);
+  assert.deepEqual(worker.stored.favorites, [initialCatalog.items[0].id]);
+});
+
+test("checklist writes reject foreign senders and subframes; feature settings require an extension page", async () => {
+  const worker = workerHarness();
+  for (const [url, details] of [
+    ["https://other.example/chat", { tab: { id: 1 }, frameId: 0 }],
+    [origin + "/chat", { tab: { id: 1 }, frameId: 1 }],
+    [extensionBase + "popup.html", { id: "another-extension" }],
+    [origin + "/chat", {}]
+  ]) assert.equal((await worker.send(todoChange("ticket-a", "add", "Não salvar"), url, details)).ok, false);
+  assert.deepEqual(worker.stored, {});
+  assert.equal((await worker.send(todoChange("ticket-a", "add", "Salvar"), origin + "/chat", { tab: { id: 1 }, frameId: 0 })).ok, true);
+  assert.equal((await worker.send({ type: "SU_SET_TODO", enabled: false }, origin + "/chat", { tab: { id: 1 }, frameId: 0 })).ok, false);
+  assert.equal((await worker.send({ type: "SU_SET_TODO", enabled: "false" })).ok, false);
+  assert.equal(worker.stored["opa-utils/todo-enabled"], undefined);
+});
+
+test("video insertion and checklist coexist; completing tasks updates two open Opa tabs", async () => {
+  const worker = workerHarness(); const page = combinedPage(worker); const other = combinedPage(worker);
+  try {
+    await page.settle(); await other.settle();
+    assert.ok(page.document.getElementById("opa-speedvideos-trigger"));
+    assert.equal(page.document.querySelectorAll("#opa-todo-panel").length, 1);
+    const input = page.document.querySelector(".opa-todo-input"); input.value = "Analisar XML";
+    page.document.querySelector(".opa-todo-form").dispatchEvent(new page.window.Event("submit", { bubbles: true, cancelable: true }));
+    await page.settle(); await other.settle();
+    for (const tab of [page, other]) {
+      assert.equal(tab.document.querySelector('.chat[data-id="ticket-a"] .opa-todo-counter').textContent, "1");
+      assert.equal(tab.document.querySelector('.chat[data-id="ticket-a"] .opa-todo-card-task').textContent, "Analisar XML");
+      assert.equal(tab.document.querySelector('.chat[data-id="ticket-b"] .opa-todo-card-task'), null);
+      assert.equal(tab.document.querySelector(".dialog_panel > .tags").textContent, "Tag da lateral");
+    }
+    const checkbox = other.document.querySelector(".opa-todo-task input"); checkbox.checked = true;
+    checkbox.dispatchEvent(new other.window.Event("change", { bubbles: true }));
+    await page.settle(); await other.settle();
+    assert.equal(page.document.querySelector(".opa-todo-card-tasks"), null);
+    assert.equal(page.document.querySelector(".opa-todo-counter"), null);
+    assert.equal(page.document.querySelector('.chat[data-id="ticket-a"] .tags').textContent, "Tag do Opa A");
+    page.send({ type: "SV_INSERT", text: "Veja o vídeo: https://drive.google.com/file/d/example/view" });
+    assert.match(page.document.getElementById("input_envio_msg").textContent, /Veja o vídeo/);
+    assert.equal(worker.stored[todoKey("ticket-a")][0].done, true);
+  } finally { page.close(); other.close(); }
+});
+
+test("switching the active ticket and recycling a card never carries another ticket's checklist", async () => {
+  const worker = workerHarness(); await worker.send(todoChange("ticket-a", "add", "Tarefa A"));
+  await worker.send(todoChange("ticket-b", "add", "Tarefa B"));
+  const page = combinedPage(worker);
+  try {
+    await page.settle();
+    const sidebar = page.document.querySelector(".dialog_panel");
+    sidebar.dataset.id = "ticket-b"; sidebar.querySelector(".observacao").dataset.atendId = "ticket-b";
+    await page.settle();
+    assert.equal(page.document.querySelector(".opa-todo-task span").textContent, "Tarefa B");
+    const card = page.document.querySelector('.chat[data-id="ticket-a"]'); card.dataset.id = "no-tasks";
+    await page.settle();
+    assert.equal(card.querySelector(".opa-todo-card-tasks"), null);
+    page.run("pendencias/content.js");
+    assert.equal(page.document.querySelectorAll("#opa-todo-panel").length, 1);
+  } finally { page.close(); }
+});
+
+test("disabling either feature preserves tasks and keeps the other Opa integration active", async () => {
+  const worker = workerHarness(); await worker.send(todoChange("ticket-a", "add", "Manter tarefa"));
+  const page = combinedPage(worker);
+  try {
+    await page.settle();
+    await worker.send({ type: "SU_SET_TODO", enabled: false }); await page.settle();
+    assert.equal(page.document.querySelector("#opa-todo-panel"), null); assert.equal(page.document.querySelector(".opa-todo-counter"), null);
+    assert.ok(page.document.getElementById("opa-speedvideos-trigger")); assert.equal(worker.stored[todoKey("ticket-a")].length, 1);
+    await worker.send({ type: "SU_SET_TODO", enabled: true }); await page.settle();
+    assert.equal(page.document.querySelectorAll("#opa-todo-panel").length, 1); assert.ok(page.document.querySelector(".opa-todo-counter"));
+    await worker.send({ type: "SV_SET_ORIGIN", origin: "" }); await page.settle();
+    assert.equal(page.document.getElementById("opa-speedvideos-trigger"), null);
+    assert.ok(page.document.getElementById("opa-todo-panel")); assert.equal(worker.stored[todoKey("ticket-a")][0].done, false);
+  } finally { page.close(); }
+});
+
+test("the checklist popup identifies saved tasks by protocol and completes them by ticket ID", async () => {
+  const ticketId = "ticket-a";
+  const protocol = "OPA123456789";
+  const worker = workerHarness({ [todoKey(ticketId)]: [{ id: "old-task", label: "Concluir pelo menu", done: false }] });
+  const chat = connectedPage(worker, `<div data-customer-service-id="${ticketId}">
+    <section data-tutorial="chat-panel-information"><p>Protocolo:</p><span id="native-protocol"></span></section>
+  </div>`, true);
+  const page = connectedPage(worker, source("popup.html"));
+  try {
+    page.run("popup.js"); page.run("utils-popup.js"); await page.settle();
+    page.document.getElementById("tab-todos").click(); await page.settle();
+    assert.equal(page.document.getElementById("app").hidden, true);
+    assert.match(page.document.getElementById("todo-summary-count").textContent, /1 pendência em 1 atendimento/);
+    const heading = () => page.document.querySelector(".todo-summary-card h3").textContent;
+    assert.equal(heading(), "Protocolo ainda não identificado");
+    assert.doesNotMatch(page.document.getElementById("todo-summary-list").textContent, /ticket-a/);
+
+    chat.run("layout.js"); chat.run("pendencias/settings.js"); chat.run("pendencias/content.js");
+    await chat.settle();
+    chat.document.getElementById("native-protocol").textContent = protocol;
+    await chat.settle(); await page.settle();
+    assert.equal(heading(), "Atendimento " + protocol);
+    const protocolKey = "opa-todo/protocol/" + ticketId;
+    assert.equal(worker.stored[protocolKey], protocol);
+    const restarted = workerHarness(worker.stored);
+    assert.equal((await restarted.send({ type: "SU_TODO_STATE" })).state.tickets[0].protocol, protocol);
+
+    const checkbox = page.document.querySelector(".todo-summary-task input"); checkbox.checked = true;
+    checkbox.dispatchEvent(new page.window.Event("change")); await page.settle();
+    assert.equal(worker.stored[todoKey(ticketId)][0].done, true);
+    assert.equal(page.document.querySelector(".todo-summary-task"), null);
+    const show = page.document.getElementById("show-completed"); show.checked = true; show.dispatchEvent(new page.window.Event("change")); await page.settle();
+    assert.equal(page.document.querySelector(".todo-summary-task input").checked, true);
+    page.document.getElementById("tab-videos").click();
+    assert.equal(page.document.getElementById("app").hidden, false); assert.equal(page.document.getElementById("todo-summary").hidden, true);
+    await worker.send(todoChange(ticketId, "remove", undefined, "old-task"));
+    assert.equal(Object.hasOwn(worker.stored, todoKey(ticketId)), false);
+    assert.equal(Object.hasOwn(worker.stored, protocolKey), false);
+  } finally { page.close(); chat.close(); }
+});
+
+test("unified options control checklist independently from the video activation", async () => {
+  const worker = workerHarness(); const page = connectedPage(worker, source("options.html"));
+  try {
+    page.run("options.js"); page.run("utils-options.js"); await page.settle();
+    assert.equal(page.document.getElementById("enable-todos").disabled, true);
+    page.document.getElementById("disable-todos").click(); await page.settle();
+    assert.equal(worker.stored["opa-utils/todo-enabled"], false);
+    assert.equal((await worker.send({ type: "SV_STATE" })).state.opaOrigin, origin);
+    page.document.getElementById("enable-todos").click(); await page.settle();
+    assert.equal(worker.stored["opa-utils/todo-enabled"], true);
+  } finally { page.close(); }
+});
+
+test("template writes share the production worker with video preferences and checklist edits", async () => {
+  const worker = workerHarness();
+  const video = (await worker.send({ type: "SV_STATE" })).state.catalog.items[0];
+  const results = await Promise.all([
+    worker.send({ type: "ST_SAVE", template: { name: "Solicitar XML", command: ".xml", text: "Envie o XML.\nObrigado!" } }),
+    worker.send({ type: "SV_FAVORITE", id: video.id }),
+    worker.send(todoChange("ticket-a", "add", "Validar XML")),
+  ]);
+  assert.ok(results.every((result) => result.ok));
+  assert.equal((await worker.send({ type: "ST_STATE" })).state.items[0].text, "Envie o XML.\nObrigado!");
+  assert.ok(worker.stored.favorites.includes(video.id)); assert.equal(worker.stored[todoKey("ticket-a")].length, 1);
+  await worker.lifecycle("onStartup");
+  assert.equal((await worker.send({ type: "ST_STATE" })).state.items.length, 1);
 });

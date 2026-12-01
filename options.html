@@ -3,14 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Speed Vídeos — Opções</title>
+  <title>Opa! Speed Utils — Opções</title>
   <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="templates/options.css">
 </head>
 <body>
   <main>
-    <header><p class="eyebrow">EXTENSÃO PARA OPA!</p><h1>Speed Vídeos</h1><p>Encontre o passo a passo e acrescente o link ao rascunho do atendimento.</p></header>
+    <header><p class="eyebrow">EXTENSÃO PARA OPA!</p><h1>Opa! Speed Utils</h1><p>Vídeos, pendências, organização da fila e mensagens prontas.</p></header>
+    <nav class="options-tabs" role="tablist" aria-label="Configurações">
+      <button id="options-tab-fila" type="button" role="tab" aria-selected="true" aria-controls="options-panel-fila" data-options-tab="fila">Organização da fila</button>
+      <button id="options-tab-pendencias" type="button" role="tab" aria-selected="false" aria-controls="options-panel-pendencias" tabindex="-1" data-options-tab="pendencias">Pendências</button>
+      <button id="options-tab-videos" type="button" role="tab" aria-selected="false" aria-controls="options-panel-videos" tabindex="-1" data-options-tab="videos">Vídeos</button>
+      <button id="options-tab-mensagens" type="button" role="tab" aria-selected="false" aria-controls="options-panel-mensagens" tabindex="-1" data-options-tab="mensagens">Mensagens</button>
+    </nav>
+    <div id="options-panel-fila" class="options-panel" role="tabpanel" aria-labelledby="options-tab-fila" data-options-panel="fila" tabindex="0">
+    <section id="fila" aria-labelledby="queue-heading">
+      <p class="eyebrow">SUA FILA, DO SEU JEITO</p>
+      <h2 id="queue-heading">Organização da fila</h2>
+      <p>Grupos por quantidade de pendências e subgrupos por tarefa ou etiqueta, na lista Meus atendimentos.</p>
+      <form id="queue-form">
+        <fieldset class="queue-fieldset">
+          <legend>Agrupamento dos atendimentos</legend>
+          <label class="queue-check"><input id="queue-grouping" type="checkbox"> Ativar agrupamento</label>
+          <label class="queue-check"><input id="queue-byCount" type="checkbox"> Separar por quantidade de pendências</label>
+          <label class="queue-check"><input id="queue-subgroups" type="checkbox"> Criar subgrupos por tarefa ou etiqueta</label>
+          <label for="queue-source">Itens usados nos subgrupos</label>
+          <select id="queue-source"><option value="both">Pendências e etiquetas do Opa!</option><option value="tasks">Somente pendências</option><option value="tags">Somente etiquetas do Opa!</option></select>
+          <p class="note">Tags prontas e etiquetas do Opa! criam subgrupos, que começam recolhidos. Tarefas pontuais ficam soltas no fim do grupo de quantidade. Em Sem pendências, uma etiqueta como Aguardando cartão também pode criar um subgrupo. Cada atendimento aparece uma vez.</p>
+          <div class="queue-grid">
+            <div><label for="queue-label-3">Grupo de 3 ou mais</label><input id="queue-label-3" maxlength="60" required></div>
+            <div><label for="queue-label-2">Grupo de 2</label><input id="queue-label-2" maxlength="60" required></div>
+            <div><label for="queue-label-1">Grupo de 1</label><input id="queue-label-1" maxlength="60" required></div>
+            <div><label for="queue-label-0">Grupo sem pendências</label><input id="queue-label-0" maxlength="60" required></div>
+          </div>
+          <label for="queue-countOrder">Ordem dos grupos</label>
+          <select id="queue-countOrder"><option value="descending">Mais pendências primeiro</option><option value="ascending">Menos pendências primeiro</option></select>
+          <label class="queue-check"><input id="queue-keepPinned" type="checkbox"> Manter os fixados em um grupo no topo</label>
+        </fieldset>
+        <fieldset class="queue-fieldset">
+          <legend>Etiquetas e pendências no agrupamento</legend>
+          <label for="queue-filterMode">Como usar a lista abaixo</label>
+          <select id="queue-filterMode"><option value="only" selected>Considerar somente estes itens nos subgrupos</option><option value="ignore">Ignorar estes itens ao criar subgrupos</option></select>
+          <label for="queue-items">Um item por linha</label>
+          <textarea id="queue-items" rows="3" placeholder="Aguardando cartão&#10;Abrir extra setor"></textarea>
+          <p class="note">Use o nome completo da tarefa ou etiqueta. Maiúsculas e acentos não diferenciam os itens. O filtro altera os subgrupos; a quantidade continua contando todas as tarefas pendentes. Itens sem subgrupo ficam soltos ao final do grupo principal. Em Considerar somente, você também pode cadastrar uma tarefa pontual como subgrupo.</p>
+        </fieldset>
+        <fieldset class="queue-fieldset">
+          <legend>Prioridade dos itens</legend>
+          <p class="note">O primeiro item tem maior prioridade. Arraste as linhas ou use as setas. Ao salvar, os itens também ficam disponíveis como tags prontas em Pendências. Novos itens entram na lista de subgrupos quando Considerar somente estiver selecionado. Quando houver vários itens no atendimento, o de maior prioridade define o subgrupo.</p>
+          <div class="queue-priority-add"><input id="queue-priority-input" list="queue-known-items" maxlength="160" placeholder="Nome da tarefa ou etiqueta" aria-label="Novo item de prioridade"><button id="queue-add-priority" type="button">Adicionar</button></div>
+          <datalist id="queue-known-items"></datalist><ol id="queue-priority-list" class="queue-priority-list" aria-label="Prioridades, da maior para a menor"></ol>
+        </fieldset>
+        <fieldset class="queue-fieldset">
+          <legend>Ordem dos cartões</legend>
+          <label class="queue-check"><input id="queue-sort" type="checkbox"> Organizar os cartões automaticamente</label>
+          <label class="queue-check"><input id="queue-unreadFirst" type="checkbox"> Mensagens não lidas primeiro dentro de cada grupo</label>
+          <label class="queue-check"><input id="queue-inactiveFirst" type="checkbox"> Destacar na ordem os atendimentos sem interação</label>
+          <p class="note">Depois desses critérios, vale a prioridade do item. Empates preservam a ordem do Opa!. Os grupos recolhidos indicam quando há mensagens não lidas.</p>
+        </fieldset>
+        <fieldset class="queue-fieldset">
+          <legend>Aviso visual de inatividade</legend>
+          <label class="queue-check"><input id="queue-alerts" type="checkbox"> Sinalizar atendimentos sem interação na fila</label>
+          <p id="queue-inactivity-label">Tempo sem interação, em horas e minutos</p>
+          <div class="queue-duration" role="group" aria-labelledby="queue-inactivity-label">
+            <div><label for="queue-inactivityHours">Horas</label><input id="queue-inactivityHours" type="number" min="0" max="168" step="1" inputmode="numeric" value="12" required></div>
+            <div><label for="queue-inactivityMinutes">Minutos</label><input id="queue-inactivityMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="0" required></div>
+          </div>
+          <p class="note">Padrão: 12 horas. O tempo considera a última mensagem carregada ao abrir o atendimento e inclui mensagens de qualquer lado.</p>
+          <label for="queue-ignoredAlerts">Ignorar o alerta nestas tarefas ou etiquetas — um item por linha</label>
+          <textarea id="queue-ignoredAlerts" rows="3" placeholder="Aguardando cartão"></textarea>
+          <label class="queue-check"><input id="queue-showUnmapped" type="checkbox"> Indicar os atendimentos cujo tempo ainda precisa ser mapeado</label>
+          <p class="note">Abra o atendimento para mapear o horário. Ao identificar uma nova notificação sem horário carregado, o tempo volta a aguardar atualização.</p>
+        </fieldset>
+        <div class="actions"><button id="queue-save" type="submit">Salvar organização</button><button id="queue-reset" class="secondary" type="button">Restaurar padrões</button></div>
+      </form>
+      <p id="queue-status" role="status">Carregando organização…</p>
+      <p class="note">A organização vale para os cartões carregados em Meus atendimentos e fica salva neste perfil do Chrome. Para usar este organizador, desative a OpaAlert e recarregue o Opa!.</p>
+    </section>
+    </div>
+    <div id="options-panel-pendencias" class="options-panel" role="tabpanel" aria-labelledby="options-tab-pendencias" data-options-panel="pendencias" tabindex="0" hidden>
+    <section aria-labelledby="todos-heading">
+      <h2 id="todos-heading">Pendências por atendimento</h2>
+      <p>Abra Pendências na lateral do atendimento para adicionar tarefas e gerenciar suas tags prontas. Nos cartões, as tarefas pendentes aparecem no lugar das tags do Opa! até serem concluídas.</p>
+      <p>O menu da extensão reúne as tarefas na aba Pendências. Os dados ficam neste perfil do navegador.</p>
+      <div class="actions"><button id="enable-todos" type="button">Ativar pendências no Opa!</button><button id="disable-todos" class="secondary" type="button">Desativar pendências no Opa!</button></div>
+      <p id="todo-status" role="status">Carregando…</p>
+      <p class="note">Desativar a exibição mantém suas tarefas e tags salvas. Vídeos e pendências podem ser ativados separadamente.</p>
+    </section>
+    </div>
+    <div id="options-panel-videos" class="options-panel" role="tabpanel" aria-labelledby="options-tab-videos" data-options-panel="videos" tabindex="0" hidden>
     <section aria-labelledby="opa-heading">
-      <h2 id="opa-heading">Integração com o Opa!</h2>
+      <h2 id="opa-heading">Vídeos no Opa!</h2>
       <p>O endereço já está definido: <a id="opa-address" href="https://suporte.ixcsoft.com.br" target="_blank" rel="noopener noreferrer">https://suporte.ixcsoft.com.br</a>.</p>
       <p>O botão <strong>Vídeos</strong> aparece junto ao campo de mensagem ao abrir um atendimento.</p>
       <form id="opa-form">
@@ -61,10 +144,46 @@
       <ol><li>Abra um atendimento e clique em <strong>Vídeos</strong>.</li><li>Escolha um setor ou pasta pessoal no seletor <strong>Catálogo</strong>.</li><li>Pesquise por uma ou mais palavras e escolha <strong>Inserir no chat</strong>.</li><li>Revise a mensagem e envie pelo Opa! quando estiver pronta.</li></ol>
       <p class="note">Você também pode abrir o catálogo pelo ícone da extensão, copiar o link ou abrir o vídeo.</p>
     </section>
-    <footer>Versão 0.8.6 — <a id="repository-link" href="https://github.com/a-v99/opa_speed_videos" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+    </div>
+    <div id="options-panel-mensagens" class="options-panel" role="tabpanel" aria-labelledby="options-tab-mensagens" data-options-panel="mensagens" tabindex="0" hidden>
+      <section aria-labelledby="templates-heading">
+        <header class="templates-heading"><div><h2 id="templates-heading">Templates de mensagem</h2><p id="templates-count">Carregando…</p></div><div class="actions"><button id="templates-new" type="button">Novo template</button><button id="templates-import" class="secondary" type="button">Importar</button><button id="templates-export" class="secondary" type="button">Exportar</button></div></header>
+        <div class="templates-settings"><label class="queue-check"><input id="templates-enabled" type="checkbox" checked> Ativar atalhos nos sites do navegador</label><div><label for="templates-trigger">Quando expandir</label><select id="templates-trigger"><option value="immediate">Ao terminar de digitar o comando</option><option value="delimiter">Ao confirmar com Espaço ou Tab</option></select></div></div>
+        <div class="templates-layout">
+          <aside class="templates-sidebar" aria-label="Lista de templates">
+            <label for="templates-search">Buscar template</label><input id="templates-search" type="search" placeholder="Nome, comando ou texto" autocomplete="off">
+            <div class="templates-list-head"><span>Nome</span><span>Comando</span></div><ul id="templates-list"></ul><p id="templates-empty"></p>
+          </aside>
+          <div class="templates-editor">
+            <h3 id="templates-editor-heading">Novo template</h3>
+            <form id="templates-form"><fieldset id="templates-fields" disabled>
+              <label for="templates-name">Nome</label><input id="templates-name" type="text" maxlength="120" placeholder="Ex.: Solicitar XML" required>
+              <label for="templates-command">Comando</label><input id="templates-command" type="text" maxlength="64" placeholder=".início" autocomplete="off" spellcheck="false" required aria-describedby="templates-command-help">
+              <p id="templates-command-help" class="note">Comece com um ponto. Um comando como .nf reserva também os atalhos que começam com .nf, mesmo quando está desativado.</p>
+              <div class="templates-text-label"><label for="templates-text">Texto que será inserido</label><span id="templates-characters">0 caracteres</span></div><textarea id="templates-text" rows="11" maxlength="100000" placeholder="Escreva a mensagem completa, com as quebras de linha que desejar." required></textarea>
+              <label class="queue-check"><input id="templates-item-enabled" type="checkbox" checked> Ativar este comando</label>
+              <div class="actions"><button id="templates-save" type="submit">Salvar template</button><button id="templates-reset" class="secondary" type="button">Recarregar salvo</button><button id="templates-duplicate" class="secondary" type="button">Duplicar</button><button id="templates-delete" type="button">Excluir</button></div>
+              <div id="templates-delete-confirm" class="templates-delete" hidden><p id="templates-delete-question"></p><div class="actions"><button id="templates-delete-yes" type="button">Confirmar exclusão</button><button id="templates-delete-cancel" class="secondary" type="button">Cancelar</button></div></div>
+            </fieldset></form>
+            <details class="templates-preview"><summary>Prévia da mensagem</summary><pre id="templates-preview">A mensagem aparecerá aqui.</pre></details>
+          </div>
+        </div>
+        <p id="templates-status" role="status"></p>
+        <p class="note templates-help">No Opa! e em outros sites HTTP/HTTPS, os comandos expandem em campos editáveis. Em campos de e-mail, digite o comando sozinho. Campos de uma linha recebem espaços no lugar das quebras de linha. A extensão insere o texto e você faz o envio. Os templates ficam neste perfil do navegador, sem limite de 20 cadastros.</p>
+        <p class="note">Importar aceita backups exportados pela Speed Utils. Comandos repetidos ou com prefixo em conflito são ignorados, preservando os existentes.</p>
+        <input id="templates-file" type="file" accept="application/json,.json" hidden>
+      </section>
+    </div>
+    <footer>Versão 1.5.4 — <a id="repository-link" href="https://github.com/a-v99/opa_speed_utils" target="_blank" rel="noopener noreferrer">GitHub — Opa! Speed Utils</a></footer>
   </main>
+  <script src="options-tabs.js"></script>
   <script src="core.js"></script>
   <script src="view.js"></script>
   <script src="options.js"></script>
+  <script src="utils-options.js"></script>
+  <script src="organization/core.js"></script>
+  <script src="organization/options.js"></script>
+  <script src="templates/core.js"></script>
+  <script src="templates/options.js"></script>
 </body>
 </html>

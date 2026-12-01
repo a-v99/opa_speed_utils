@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "areaId": "integracoes",
-  "snapshotDate": "2026-10-08",
+  "snapshotDate": "2026-11-19",
   "source": {
     "name": "2026  Integrações/API/Franquia - Speed Videos Suporte",
     "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
@@ -216,6 +216,51 @@
       "url": "https://drive.google.com/file/d/1CAfKyuqTsF5qVAzUHUYiAPmVSg5yvTde/view?usp=drive_web",
       "checkmarkInFilename": false,
       "searchText": "➡ | 19/11/2025 | integracoes | ixc assina v2 | implantacao.mp4 ixc assina v2 | implantacao integracoes  integracoes gerais",
+      "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
+      "folderPath": "Integrações Gerais"
+    },
+    {
+      "id": "1ZzkBGhZjynu_y1vP-uMDwopQ9Xwk8Ydm",
+      "originalFilename": "➡ | 23/10/2026 | Integrações | MVNO | Integração e Produto - Unifique.mp4",
+      "title": "MVNO | Integração e Produto - Unifique",
+      "topic": "Integrações",
+      "displayTitle": "Integrações | MVNO | Integração e Produto - Unifique",
+      "hasSubject": true,
+      "dateInFilename": "2026-10-23",
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1ZzkBGhZjynu_y1vP-uMDwopQ9Xwk8Ydm/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "➡ | 23/10/2026 | integracoes | mvno | integracao e produto - unifique.mp4 mvno | integracao e produto - unifique integracoes  integracoes gerais",
+      "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
+      "folderPath": "Integrações Gerais"
+    },
+    {
+      "id": "1jZ5v8ejMuk-wPRQzUlP24xzrEcUTnHa4",
+      "originalFilename": "➡ | 23/10/2026 | Integrações | MVNO | Linhas MVNO - Unifique.mp4",
+      "title": "MVNO | Linhas MVNO - Unifique",
+      "topic": "Integrações",
+      "displayTitle": "Integrações | MVNO | Linhas MVNO - Unifique",
+      "hasSubject": true,
+      "dateInFilename": "2026-10-23",
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1jZ5v8ejMuk-wPRQzUlP24xzrEcUTnHa4/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "➡ | 23/10/2026 | integracoes | mvno | linhas mvno - unifique.mp4 mvno | linhas mvno - unifique integracoes  integracoes gerais",
+      "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
+      "folderPath": "Integrações Gerais"
+    },
+    {
+      "id": "1N0kKhLMCsoRS-2dHsZ166TWJbD0sIg3k",
+      "originalFilename": "➡ | 23/10/2026 | Integrações | VOIP | Integração Zeus.mp4",
+      "title": "VOIP | Integração Zeus",
+      "topic": "Integrações",
+      "displayTitle": "Integrações | VOIP | Integração Zeus",
+      "hasSubject": true,
+      "dateInFilename": "2026-10-23",
+      "format": "mp4",
+      "url": "https://drive.google.com/file/d/1N0kKhLMCsoRS-2dHsZ166TWJbD0sIg3k/view?usp=drive_web",
+      "checkmarkInFilename": false,
+      "searchText": "➡ | 23/10/2026 | integracoes | voip | integracao zeus.mp4 voip | integracao zeus integracoes  integracoes gerais",
       "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
       "folderPath": "Integrações Gerais"
     },
@@ -2200,7 +2245,7 @@
       "folderPath": "Integrações Gerais"
     }
   ],
-  "itemCount": 146,
+  "itemCount": 149,
   "folders": [
     {
       "folderId": "1XPkYMIMtJJm1B0Wp2PMLwx5Wa_vYZ_LK",
@@ -2217,5 +2262,6 @@
   ],
   "metadataNotes": [
     "Títulos, assuntos e datas extraídos dos nomes dos arquivos. Vídeos não assistidos."
-  ]
+  ],
+  "titleOverrides": {}
 }
