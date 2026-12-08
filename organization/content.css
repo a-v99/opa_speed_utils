@@ -10,11 +10,12 @@
 :is(.list_dados, .opa-queue-modern) > .opa-queue-group[data-level="1"] { min-height:32px; padding:6px 9px 6px 22px!important; color:#aab5c5!important; background:rgba(100,116,139,.07)!important; border-bottom-color:rgba(100,116,139,.18)!important; font-size:11px!important; font-weight:500!important; }
 :is(.list_dados, .opa-queue-modern) > .opa-queue-group[hidden] { display:none!important; }
 .opa-queue-chevron { width:11px; flex:none; }
-.opa-queue-group-label { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; letter-spacing:.3px; font-size:12px!important; line-height:16px!important; }
+.opa-queue-group-label { display:flex; align-items:center; gap:6px; flex:1; min-width:0; letter-spacing:.3px; font-size:12px!important; line-height:16px!important; }
+.opa-queue-group-name { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .opa-queue-group[data-level="1"] .opa-queue-group-label { font-size:11px!important; }
 .opa-queue-group-count { flex:none; border-radius:4px; padding:1px 6px; color:#ffb33b; background:rgba(255,152,0,.16); font-variant-numeric:tabular-nums; font-size:11px!important; line-height:16px!important; }
 .opa-queue-group[data-level="1"] .opa-queue-group-count { color:#a8b1c0; background:rgba(100,116,139,.18); }
-.opa-queue-group-unread { flex:none; color:#ffc36a; background:rgba(255,152,0,.1); border-radius:4px; padding:0 4px; font-size:9px; text-transform:none; }
+.opa-queue-group-unread { flex:none; width:8px; height:8px; border-radius:50%; background:#ff9800; }
 .opa-queue-group-unread[hidden] { display:none; }
 .opa-queue-group:focus-visible { outline:2px solid #ffb04c!important; outline-offset:-2px; }
 .opa-queue-alert { box-sizing:border-box; width:fit-content; max-width:100%; min-height:26px; margin-top:5px; border-radius:4px; padding:4px 8px; color:#f7d5a2; background:#a8772415; font:500 12px/1.5 system-ui,sans-serif!important; overflow-wrap:anywhere; }
@@ -25,8 +26,8 @@
 :root:not(.dark) .opa-queue-pending-status[data-marked="true"] .opa-queue-pending-symbol { color:#15803d; }
 .opa-queue-alert[data-kind="inactive"] { color:#ffe4df; background:#9e352c80; }
 :root:not(.dark) .opa-queue-modern > .opa-queue-group,
-:root:not(.dark) .opa-queue-modern .opa-queue-group-count,
-:root:not(.dark) .opa-queue-modern .opa-queue-group-unread { color:#924509!important; }
+:root:not(.dark) .opa-queue-modern .opa-queue-group-count { color:#924509!important; }
+:root:not(.dark) .opa-queue-group-unread { background:#d16800; }
 :root:not(.dark) .opa-queue-modern > .opa-queue-group[data-level="1"],
 :root:not(.dark) .opa-queue-modern .opa-queue-group[data-level="1"] .opa-queue-group-count { color:#4d586a!important; }
 :root:not(.dark) [data-tutorial="customer-service-list"] .opa-queue-alert { color:#6b450c; }

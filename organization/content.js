@@ -6,6 +6,8 @@
   const externalPending = globalThis.OpaExternalPending;
   const modernList = layout && `${layout.queue} [data-sidebar="content"] ul[data-sidebar="menu"]`;
   const modernUnread = '[data-unread-count]:not([data-unread-count="0"], [data-unread-count=""]), [data-unread="true"]';
+  const modernUnreadDot = "span.rounded-full.overflow-hidden > span.rounded-full > span.rounded-full.bg-orange-600, "
+    + "span.rounded-full.bg-orange-600.h-4.w-4:empty";
   const owned = "[data-opa-queue-ui]";
   const records = new Map();
   const headers = new Map();
@@ -148,6 +150,19 @@
     }
     return true;
   }
+  function unreadSignature(chat, row) {
+    const badge = modern
+      ? row.querySelector(modernUnread) || (row.matches(modernUnread) ? row : null)
+      : chat.querySelector(".notifica.piscar");
+    if (badge) {
+      const count = badge.getAttribute("data-unread-count") || (badge === chat || badge === row ? "" : badge.textContent.trim());
+      return "unread:" + count.slice(0, 80);
+    }
+    const dot = modern ? row.querySelector(modernUnreadDot) : null;
+    if (!dot) return "read";
+    const count = dot.nextElementSibling?.textContent.trim() || "";
+    return "unread:" + (/^\d+\+?$/.test(count) ? count.slice(0, 80) : "");
+  }
   function readCards() {
     const entries = [];
     const selector = modern ? layout.card : ".chat";
@@ -165,13 +180,12 @@
       const tags = modern ? q.list((chat.dataset.tagNames || "").split("|").slice(0, 200))
         : [...chat.querySelectorAll('.tags .tag:not([data-opalert-tag]):not([id^="tag-departamento-"])')]
           .map((element) => element.textContent.trim()).filter(Boolean);
-      const unread = chat.querySelector(modern ? modernUnread : ".notifica.piscar");
-      const signature = unread ? "unread:" + (unread.getAttribute("data-unread-count") || unread.textContent.trim()).slice(0, 80) : "read";
+      const signature = unreadSignature(chat, child);
       const rawOrder = modern ? child.dataset.index : record.order;
       const pinned = modern ? chat.matches('[data-pinned="true"]') || Boolean(chat.querySelector('.fa-thumbtack, [aria-label="Fixado"]'))
         : Boolean(chat.querySelector(".icone-atendimento-fixado"));
       entries.push({ id, chat, container: child, tasks: tickets.get(id) || [], tags,
-        pinned, unread: Boolean(unread), signature, order: rawOrder && Number.isFinite(Number(rawOrder)) ? Number(rawOrder) : entries.length });
+        pinned, unread: signature !== "read", signature, order: rawOrder && Number.isFinite(Number(rawOrder)) ? Number(rawOrder) : entries.length });
     }
     return entries;
   }
@@ -356,7 +370,12 @@
     if (!header) {
       header = node("button", "opa-queue-group"); header.type = "button";
       header.dataset.opaQueueUi = "group"; header.dataset.groupId = group.id;
-      header.append(node("span", "opa-queue-chevron"), node("span", "opa-queue-group-label"), node("span", "opa-queue-group-count"), node("span", "opa-queue-group-unread"));
+      const label = node("span", "opa-queue-group-label");
+      const dot = node("span", "opa-queue-group-unread");
+      dot.title = "Mensagens não lidas";
+      dot.setAttribute("aria-hidden", "true");
+      label.append(node("span", "opa-queue-group-name"), dot);
+      header.append(node("span", "opa-queue-chevron"), label, node("span", "opa-queue-group-count"));
       header.addEventListener("click", (event) => {
         event.stopPropagation();
         const next = !isCollapsed(group.id, Number(header.dataset.level));
@@ -370,13 +389,14 @@
     header.hidden = hidden;
     header.title = group.label;
     header.setAttribute("aria-expanded", String(!isCollapsed(group.id, level)));
-    text(header.children[0], isCollapsed(group.id, level) ? "▸" : "▾");
-    text(header.children[1], group.label);
-    text(header.children[2], String(group.entries.length));
-    const unread = group.entries.filter((entry) => entry.unread).length;
-    header.children[3].hidden = unread === 0;
-    text(header.children[3], unread ? String(unread) + " nova" + (unread > 1 ? "s" : "") : "");
-    header.children[3].title = "Atendimentos com mensagem não lida, inclusive em grupos recolhidos.";
+    const [chevron, label, count] = header.children;
+    const total = group.entries.length;
+    const unread = group.entries.some((entry) => entry.unread);
+    text(chevron, isCollapsed(group.id, level) ? "▸" : "▾");
+    text(label.firstElementChild, group.label);
+    text(count, String(total));
+    label.lastElementChild.hidden = !unread;
+    header.setAttribute("aria-label", `${group.label}, ${total} atendimento${total === 1 ? "" : "s"}${unread ? ", mensagens não lidas" : ""}`);
     return header;
   }
   function refresh() {

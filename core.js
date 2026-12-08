@@ -5,6 +5,7 @@
   const opaPattern = `${opaOrigin}/*`;
   const defaultIntroduction = "Segue o vídeo com o passo a passo:";
   const legacyFinanceFolderId = "1XGAO6zAHm89SjydOFn5VucEI4msZIoYg";
+  const legacyStockFolderId = "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp";
   const maxFolders = 100;
   const maxItems = 5000;
   const maxPersonalFolders = 20;
@@ -13,9 +14,11 @@
     { id: "fiscal", label: "Fiscal", sourceName: "2026 Fiscal - Speed Videos Suporte",
       folderId: "19eincFNoNqrJajk3ez8Pn-_-8mBg0fZ8", bundledFile: "catalog.json",
       subtitle: "Fiscal · escolha e personalize", placeholder: "Pesquisar: NFCom, certificado, CFOP…" },
-    { id: "estoque", label: "Estoque", sourceName: "Conf. Ordens de Serviço / Atendimentos / Processos",
-      folderId: "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp", bundledFile: "catalog-estoque.json",
-      subtitle: "O.S., atendimentos e processos", placeholder: "Pesquisar: OS, colaborador, comodato…" },
+    { id: "estoque", label: "Estoque", sourceName: "2026 Estoque - Speed Videos Suporte",
+      folderId: "1G7AwwdQHdpPAewPY_gidjwbE3C-0lpCU", bundledFile: "catalog-estoque.json",
+      // Audio ruim e mostra outras abas.mp4 aguarda revisão.
+      excludedVideoIds: Object.freeze(["1s61qbTHJkg6XVPhIdJdpoAorSbFXvIbY"]),
+      subtitle: "Estoque, patrimônio e ordens de serviço", placeholder: "Pesquisar: inventário, comodato, O.S.…" },
     { id: "financeiro", label: "Financeiro", sourceName: "2026 Financeiro - Speed Videos Suporte",
       folderId: "1PPy8Ny8J1WQbziEbVLF9JhZBUP1pTEDC", bundledFile: "catalog-financeiro.json",
       subtitle: "Financeiro · todos os temas", placeholder: "Pesquisar: contrato, cobrança, query…" },
@@ -214,7 +217,8 @@
       throw new Error("O catálogo contém uma correção de título inválida.");
     }
     const ids = new Set();
-    const items = raw.items.filter((input) => !isIgnoredFile(input.originalFilename)).map((input) => {
+    const items = raw.items.filter((input) => !area.excludedVideoIds?.includes(input.id)
+      && !isIgnoredFile(input.originalFilename)).map((input) => {
       const item = itemFromFile(input.originalFilename, input.url, area.label);
       if (!item || item.id !== input.id || ids.has(item.id)) {
         throw new Error("O catálogo contém um registro inválido ou repetido.");
@@ -248,7 +252,9 @@
       const folder = folderFromLink(anchor.textContent, anchor.getAttribute("href"));
       if (folder) { folders.push(folder); continue; }
       const item = itemFromFile(anchor.textContent, anchor.getAttribute("href"), area.label);
-      if (item && !seen.has(item.id)) { seen.add(item.id); items.push(item); }
+      if (item && !area.excludedVideoIds?.includes(item.id) && !seen.has(item.id)) {
+        seen.add(item.id); items.push(item);
+      }
     }
     if (!items.length && !folders.length && !document.querySelector(".flip-contents")) {
       throw new Error("Não foi possível ler os vídeos. A pasta pode ter mudado de acesso ou de formato. O catálogo anterior foi mantido.");
@@ -285,7 +291,7 @@
     const prefix = message ? `${message.replace(/:$/, "")}: ` : "";
     return `${prefix}${title} - ${item.url}`;
   }
-  globalThis.SpeedVideosCore = { opaOrigin, opaPattern, defaultIntroduction, legacyFinanceFolderId, maxFolders, maxItems,
+  globalThis.SpeedVideosCore = { opaOrigin, opaPattern, defaultIntroduction, legacyFinanceFolderId, legacyStockFolderId, maxFolders, maxItems,
     maxPersonalFolders, maxVideoTitleLength, personalFolderFromUrl, validatePersonalFolder, validatePersonalFolders,
     areas: Object.freeze(areas), areaConfig, folderId, folderUrl, folderFeed, normalize,
     isIgnoredFolder, isIgnoredFile, folderFromLink, foldersInHtml, validateIntroduction,

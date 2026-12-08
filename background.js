@@ -42,6 +42,22 @@ async function validatedCatalog(raw, area) {
 function isLegacyFinance(catalog) {
   return catalog?.source?.folderId === core.legacyFinanceFolderId;
 }
+function isLegacyStock(catalog) {
+  return catalog?.source?.folderId === core.legacyStockFolderId;
+}
+async function stockCatalogFromLegacy(previous, area) {
+  const bundled = await bundledCatalog(area);
+  const ids = new Set(bundled.items.map((item) => item.id));
+  const oldFolder = bundled.folders.find((folder) => folder.folderId === core.legacyStockFolderId);
+  const additional = previous.items.filter((item) => !ids.has(item.id))
+    .slice(0, core.maxItems - bundled.items.length).map((item) => ({
+      ...item,
+      folderId: item.folderId || oldFolder.folderId,
+      folderPath: item.folderPath?.startsWith(area.label + " /")
+        ? oldFolder.path + item.folderPath.slice(area.label.length) : oldFolder.path,
+    }));
+  return core.validateCatalog({ ...bundled, items: [...bundled.items, ...additional] }, area);
+}
 async function migrateFinanceCatalog() {
   const stored = await chrome.storage.local.get(["catalogs", "lastSyncByArea"]);
   if (!isLegacyFinance(stored.catalogs?.financeiro)) return;
@@ -92,6 +108,7 @@ async function getState() {
   const catalogs = Object.fromEntries(await Promise.all(core.areas.map(async (area) => {
     // Version 0.1 stored its fiscal catalog under "catalog". Keep that data on update.
     const local = stored.catalogs?.[area.id] || (area.id === "fiscal" && stored.catalog);
+    if (area.id === "estoque" && isLegacyStock(local)) return [area.id, await stockCatalogFromLegacy(local, area)];
     if (local && !(area.id === "financeiro" && isLegacyFinance(local))) return [area.id, await validatedCatalog(local, area)];
     return [area.id, await bundledCatalog(area)];
   })));
@@ -101,6 +118,7 @@ async function getState() {
   const activeArea = areas.some((area) => area.id === stored.activeArea) ? stored.activeArea : "fiscal";
   const lastSyncByArea = { fiscal: stored.lastSync || null, ...stored.lastSyncByArea };
   if (isLegacyFinance(stored.catalogs?.financeiro)) lastSyncByArea.financeiro = null;
+  if (isLegacyStock(stored.catalogs?.estoque)) lastSyncByArea.estoque = null;
   if (!styleText) styleText = fetch(chrome.runtime.getURL("view.css")).then((response) => response.text());
   return { catalog: catalogs[activeArea], catalogs, areas, personalFolders, activeArea, favorites: stored.favorites || [],
     opaOrigin: stored.opaOrigin === "" ? "" : core.opaOrigin,
