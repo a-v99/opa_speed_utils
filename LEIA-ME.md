@@ -1,4 +1,4 @@
-# Opa! Speed Utils 1.5.4
+# Opa! Speed Utils 1.5.7
 
 Vídeos, pendências, organização da fila e templates na mesma extensão.
 
@@ -19,7 +19,7 @@ Vídeos, pendências, organização da fila e templates na mesma extensão.
 
 ## Como usar
 
-- Vídeos: botão junto ao campo de mensagem; quatro setores, 709 vídeos no pacote de 19/11/2026, pesquisa, favoritos e atualização das pastas públicas.
+- Vídeos: botão junto ao campo de mensagem, com pesquisa, favoritos e atualização das pastas públicas. O pacote reúne 775 vídeos em quatro setores, com 250 em Estoque.
 - Na aba Detalhes, Pendências fica entre o Painel do cliente e Informações. O ícone da extensão mostra o resumo.
 - O cabeçalho permite copiar o protocolo com um clique.
 - O cartão mostra um P com confirmação verde quando Pendência externa ou Aguardando cliente está marcada. O indicador acompanha a confirmação do Opa! na aba aberta.

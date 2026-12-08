@@ -211,6 +211,105 @@ test("virtual queues expand to mount offscreen cards, group them, and restore na
   } finally { p.close(); }
 });
 
+test("the native Opa unread dot reaches a collapsed subgroup and its parent and clears after reading", async () => {
+  const card = (id, tag, extra = "") => `<li data-sidebar="menu-item" itemid="${id}" data-tag-names="${tag}">
+    <button data-sidebar="menu-button">Atendimento de teste${extra}</button>
+  </li>`;
+  const badge = (total) => `<span class="rounded-full overflow-hidden h-4 w-4">
+    <span class="relative flex rounded-full"><span class="relative h-4 w-4 rounded-full bg-orange-600"></span>${total ? `<span class="absolute text-xs text-white">${total}</span>` : ""}</span>
+  </span>`;
+  const w = worker({
+    [q.settingsKey]: { items: ["Carteirizado - N2", "Outra etiqueta"], alerts: false },
+    [q.collapsedKey]: ["count:0"],
+  });
+  const p = page(w, `<section data-tutorial="customer-service-list">
+    <div data-tutorial="customer-service-view-selector">Meus atendimentos</div>
+    <div data-sidebar="content"><ul data-sidebar="menu">
+      ${card("first", "Carteirizado - N2")}${card("second", "Carteirizado - N2")}
+      ${card("other", "Outra etiqueta", '<span class="rounded-full bg-orange-600">Etiqueta</span>')}
+    </ul></div>
+  </section>`);
+  try {
+    p.run("layout.js"); p.run("organization/content.js"); await p.settle();
+    const parent = header(p, "count:0");
+    const subgroup = header(p, "count:0/item:carteirizado - n2");
+    const other = header(p, "count:0/item:outra etiqueta");
+    const dot = (group) => group.querySelector(".opa-queue-group-unread");
+    const first = p.document.querySelector('[itemid="first"] button');
+    const second = p.document.querySelector('[itemid="second"] button');
+    assert.equal(parent.getAttribute("aria-expanded"), "false");
+    assert.equal(dot(parent).hidden, true);
+    assert.equal(subgroup.hidden, true);
+
+    first.insertAdjacentHTML("beforeend", badge(6));
+    second.insertAdjacentHTML("beforeend", badge());
+    await p.settle();
+    assert.equal(dot(parent).hidden, false);
+    assert.equal(dot(subgroup).hidden, false);
+    assert.equal(dot(other).hidden, true);
+    assert.equal(subgroup.children[2].textContent, "2");
+    assert.equal(dot(subgroup).textContent, "");
+    assert.equal(dot(subgroup).previousElementSibling.textContent, "Carteirizado - N2");
+    assert.match(subgroup.getAttribute("aria-label"), /mensagens não lidas/);
+
+    parent.click(); await p.settle();
+    assert.equal(subgroup.hidden, false);
+    assert.equal(subgroup.getAttribute("aria-expanded"), "false");
+    assert.equal(first.closest("li").classList.contains("opa-queue-row-hidden"), true);
+    first.lastElementChild.remove(); await p.settle();
+    assert.equal(dot(subgroup).hidden, false);
+    second.lastElementChild.remove(); await p.settle();
+    assert.equal(dot(subgroup).hidden, true);
+    assert.equal(dot(parent).hidden, true);
+    assert.doesNotMatch(subgroup.getAttribute("aria-label"), /mensagens não lidas/);
+  } finally { p.close(); }
+});
+
+test("collapsed Fixados follows unread state on the card and badges in its native row", async () => {
+  const w = worker({ [q.settingsKey]: { alerts: false }, [q.collapsedKey]: ["pinned"] });
+  const p = page(w, `<section data-tutorial="customer-service-list">
+    <div data-tutorial="customer-service-view-selector">Meus atendimentos</div>
+    <div data-sidebar="content"><ul data-sidebar="menu">
+      <div data-index="0"><li data-sidebar="menu-item" itemid="pin-a">
+        <button data-sidebar="menu-button"><i class="fa-regular fa-thumbtack"></i>Atendimento A</button>
+      </li></div>
+      <li data-sidebar="menu-item" itemid="pin-b" data-pinned="true">
+        <button data-sidebar="menu-button">Atendimento B</button>
+      </li>
+    </ul></div>
+  </section>`);
+  try {
+    p.run("layout.js"); p.run("organization/content.js"); await p.settle();
+    const pinned = header(p, "pinned");
+    const dot = pinned.querySelector(".opa-queue-group-unread");
+    const first = p.document.querySelector('[itemid="pin-a"]');
+    const second = p.document.querySelector('[itemid="pin-b"]');
+    const row = first.parentElement;
+    assert.equal(pinned.getAttribute("aria-expanded"), "false");
+    assert.equal(row.classList.contains("opa-queue-row-hidden"), true);
+    assert.equal(dot.hidden, true);
+
+    second.dataset.unread = "true";
+    await p.settle(); assert.equal(dot.hidden, false);
+    second.dataset.unread = "false";
+    await p.settle(); assert.equal(dot.hidden, true);
+
+    first.dataset.unreadCount = "2";
+    await p.settle(); assert.equal(dot.hidden, false);
+    first.dataset.unreadCount = "0";
+    await p.settle(); assert.equal(dot.hidden, true);
+
+    row.insertAdjacentHTML("beforeend", '<span class="rounded-full overflow-hidden"><span class="rounded-full"><span class="rounded-full bg-orange-600"></span><span>2</span></span></span>');
+    await p.settle(); assert.equal(dot.hidden, false);
+    row.lastElementChild.remove();
+    first.querySelector("button").insertAdjacentHTML("beforeend", '<span class="h-4 w-4 rounded-full bg-orange-600"></span>');
+    await p.settle(); assert.equal(dot.hidden, false);
+    first.querySelector(".bg-orange-600").remove();
+    await p.settle(); assert.equal(dot.hidden, true);
+    assert.equal(pinned.getAttribute("aria-expanded"), "false");
+  } finally { p.close(); }
+});
+
 function pendingStatusFixture(events = "") {
   const card = (id, hidden = false) => `<li data-sidebar="menu-item" itemid="${id}"${hidden ? " hidden" : ""}>
     <button data-sidebar="menu-button"><div class="flex-1 flex-col">
@@ -614,7 +713,7 @@ test("collapsing a group persists, keeps unread indicators and leaves the origin
     const container = p.document.getElementById("one_contextMenuContainer");
     assert.equal(container.style.display, "none"); assert.equal(container.isConnected, true);
     const unread = p.document.createElement("span"); unread.className = "notifica piscar"; unread.textContent = "1"; container.querySelector(".chat").append(unread);
-    await p.settle(); assert.equal(header(p, "count:1").children[3].textContent, "1 nova");
+    await p.settle(); assert.equal(header(p, "count:1").querySelector(".opa-queue-group-unread").hidden, false);
     assert.ok(w.values[q.collapsedKey].includes("count:1"));
     const other = page(w); try { other.run("organization/content.js"); await other.settle(); assert.equal(other.document.getElementById("one_contextMenuContainer").style.display, "none"); } finally { other.close(); }
     header(p, "count:1").click(); await p.settle(); assert.equal(container.style.display, "");

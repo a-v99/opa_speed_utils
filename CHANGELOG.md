@@ -1,5 +1,17 @@
 # Alterações
 
+## 1.5.7 — 04/12/2026
+
+- O catálogo de Estoque passa a consultar a pasta-mãe do setor e inclui 66 vídeos de Estoque Geral, Itens Patrimoniais e Query Builder, chegando a 250 vídeos.
+
+## 1.5.6 — 01/12/2026
+
+- Fixados exibe a bolinha de mensagens não lidas mesmo recolhido. A extensão também reconhece o aviso quando o Opa! o coloca na linha do atendimento ou na parte externa do cartão.
+
+## 1.5.5 — 01/12/2026
+
+- Grupos e subgrupos mostram uma bolinha laranja ao lado do nome quando algum atendimento tem mensagem não lida no Opa!, inclusive com os cartões recolhidos.
+
 ## 1.5.4 — 30/11/2026
 
 - O resumo de Pendências mostra o protocolo do Opa! no título de cada atendimento. As tarefas antigas recebem o protocolo quando a extensão o identifica na fila ou no atendimento aberto.

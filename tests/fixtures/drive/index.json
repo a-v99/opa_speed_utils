@@ -97,29 +97,49 @@
   },
   {
     "areaId": "estoque",
-    "rootId": "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp",
+    "rootId": "1G7AwwdQHdpPAewPY_gidjwbE3C-0lpCU",
     "folders": [
       {
-        "folderId": "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp",
+        "folderId": "1G7AwwdQHdpPAewPY_gidjwbE3C-0lpCU",
         "path": "Estoque",
+        "file": "1G7AwwdQHdpPAewPY_gidjwbE3C-0lpCU.html"
+      },
+      {
+        "folderId": "1LkBObKyqIYeE1sH6GskJFi54tBMA5Z1H",
+        "path": "Estoque / Conf. Estoque Geral e Itens Patrimôniais",
+        "file": "1LkBObKyqIYeE1sH6GskJFi54tBMA5Z1H.html"
+      },
+      {
+        "folderId": "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp",
+        "path": "Estoque / Conf. Ordens de Serviço / Atendimentos / Processos",
         "file": "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp.html"
       },
       {
+        "folderId": "1E46CN_b8IMuimshdJXQa69qs7bZKMS8l",
+        "path": "Estoque / Conf. Estoque Geral e Itens Patrimôniais / Relatórios Query Builder",
+        "file": "1E46CN_b8IMuimshdJXQa69qs7bZKMS8l.html"
+      },
+      {
         "folderId": "1fLsFlCUlwj_17ngFKVkpR7CdOGs1ARKg",
-        "path": "Estoque / Modelos de O.S Padrão",
+        "path": "Estoque / Conf. Ordens de Serviço / Atendimentos / Processos / Modelos de O.S Padrão",
         "file": "1fLsFlCUlwj_17ngFKVkpR7CdOGs1ARKg.html"
       },
       {
         "folderId": "18lxE2XUSf0HHyhKyj71dVKxlD4WxLyYW",
-        "path": "Estoque / Relatórios Query Biulder",
+        "path": "Estoque / Conf. Ordens de Serviço / Atendimentos / Processos / Relatórios Query Biulder",
         "file": "18lxE2XUSf0HHyhKyj71dVKxlD4WxLyYW.html"
       }
     ],
     "ignoredFolders": [
       {
+        "folderId": "1WtA5lRpNDQiaVXNpW_xBj29Y8emIKme0",
+        "name": "Fora do contexto REVISAR ou REGRAVAR- Estoque",
+        "path": "Estoque / Conf. Estoque Geral e Itens Patrimôniais / Fora do contexto REVISAR ou REGRAVAR- Estoque"
+      },
+      {
         "folderId": "1_zA8oxFSioUJ5iBs8FEqgXdDgFMp8ExW",
         "name": "Fora do contexto REVISAR ou REGRAVAR - O.S",
-        "path": "Estoque / Fora do contexto REVISAR ou REGRAVAR - O.S"
+        "path": "Estoque / Conf. Ordens de Serviço / Atendimentos / Processos / Fora do contexto REVISAR ou REGRAVAR - O.S"
       }
     ],
     "expectedItemIds": [
@@ -306,7 +326,73 @@
       "13DuQf3-OXMbFN3Ari0llNvEqzH-zORwv",
       "1pYJbSMc0fph0oO3fWboZ7nGdqcWNQ18r",
       "1BNVtokacQqWoK74fGFs7w4aA5KX-eb64",
-      "1suWyRd95FNBbLQVNqRI7tMnylc5PutDA"
+      "1suWyRd95FNBbLQVNqRI7tMnylc5PutDA",
+      "19c3Mzej4WDvm8TfpjDTOeLFDwXuplawv",
+      "1p4g1_IDFsXuOYiQjLgUv45zVjudD4Kez",
+      "1jH-ZtcpvjQrkRxcmWVFaqLZ-O_-RkN1u",
+      "1mZXwF7KyEXdhzmf-ErTAZ7ieuE-aixKD",
+      "1WMKd-c1198vV8SqAnKyzIfzgnPr8HaGW",
+      "1-ltksp-F3BdCi0QqG85ip2nSCdpA_gKe",
+      "1y8zgt46Zr_6eeYKhnxwkm8asny87qTEv",
+      "1ouxY6HUFOs4o3MwxP30cW3JMwigPCA7H",
+      "1d_DB9Ua2d8f7D15Jhi32yBQfdyMqFKUv",
+      "1a7UfUOZj9BT2B33882579aLpNSWyaqNL",
+      "1QlidsBp0W2lERj97nKK4bwuyuwhkiVWc",
+      "1FjesMWjiHDSUtfV7w2FeMysvzsrD7-iM",
+      "1X_jvTKke4N5BbyE33-MixNSReyVXLW4b",
+      "15WKCtjzbaV_R491Fg6A97InwFrib40nA",
+      "1vKMmC7gwPneFRFC2-t190VW3nJGAf8Ob",
+      "1o8uXLullWP9q2HePwYKqBEIsjQO_oTIU",
+      "1FED7O51dpMVs3TRcIOfhLjNyYcg14QUE",
+      "1oJUwLNRW8sNwdHwDOdl_1YZrA6P4TwIo",
+      "1U5oOG3j3lmk8BPFfihEzYaIYLcsSuh35",
+      "1zY1c9dl9K7dbB7ZuPWtrJmPkyDxcpqUL",
+      "1A4tLS8MrQIf_g5eGjJv3XiWyRoBIjaC5",
+      "1dWXNGzuiTCCKLAQXv-zsSyGyR6CBA-nC",
+      "1tXOm8Da6eSIEnk_iY860wAqKaHqGYhkQ",
+      "1u5zWGQrQfA0F4Z7xVvD4lrQ2dbopnk9R",
+      "1tIpAEeM33N0yj2XKXrl4l8Ug8XclPbqZ",
+      "1r8SBu9GngSOUlHYmdnoghKbR7yUN-kSO",
+      "1di6pENCKGaObQ3rGI4I_UOhK-3e4zCGw",
+      "1kb4sTWlzWndM2ujUvASdu55Vn8CkFCvP",
+      "1zostgz9JqjMhkNrfVe9rLnsrWelsBLOA",
+      "1J8LL3VpiPdIbEV8xyAE2u_tHDxPt9KGS",
+      "1RZ6AuzbTzaKCiAxWo9Pa6IXBi8XYxYae",
+      "1QSbJ0W4G4pWyofr4eLSLgc0dELlD0gED",
+      "1o4krOOfo-pn458vznsHXR8Vf9PG7gFgI",
+      "1zZy6jcmAOzQ1mA0DQrSQsk7Mun0Y3ID8",
+      "1l4R_xWwRVAOzBA7RN1a7iG8IBaSjjwMA",
+      "1tfvEZhTsn816DAQa6bfTCuD9hPX59_54",
+      "1WkV3iSUyhBqT8-Gg9vuxUmeDuHSWG98K",
+      "1lH-w6Vl9gbBb3yewGQ0GP0g-gaM5OTKU",
+      "1iRLIhMiPvEM4nLIlmOWX8I7dFAZwrEFq",
+      "1Ft-JNcgFyO1TBUg5_WGvxJmDFLcW7-ym",
+      "13qWjPFk38lEKJkCkNoC2M-5jSxVJwI0W",
+      "14G5kRz6zSJQ2aptJPqxL9bCsZZSxbVcv",
+      "1BvCovvC6q1cAYTwM6AdlCHfxi9JDVvws",
+      "1WDN25Dbff3SqCVzQCGPdDttsfxZ-4tCR",
+      "1q4afHI_bn2vgglfmV4lQ0JteL3_fBC2W",
+      "1I9iGlvpadXu3-palDK5ihk-F9y5YZ1gO",
+      "1mSsTtNeKdQkvYrIgP9bU350sFcy7W23u",
+      "1tE0Zo3PjHZJ6K4Fpt8OH3uY0deXQgkct",
+      "1qUbCElCJgfFy1T0d3oLmrxVr0W_oxCU0",
+      "18Ya1tYmfw9lLw_tt1iJ2ZPZuhOuZeuXI",
+      "1rWQntbvw0zI-WQrtdUxbmaKf4i_GARRX",
+      "1pC8h6Y2xqLHO1ln0B3C_uf3I4oGUBtWY",
+      "1B3_V3fzyQbHqtZ53cyqC3lK_th7DO2zY",
+      "1y6vCmc8DBPo_YQfn8AfuiQcky3UrPHUt",
+      "1g-i7CHgXKqRGGixxiAhSjOazdyuEGJIP",
+      "1MDS_pEFXQ9HqtjTzCECezyPQD1JiXvfY",
+      "1aS9allNHB2bFOLrS3zDoUZZiPF38G6cG",
+      "12slMtokmxwvyb5kMt6rCUna0nRQwmS12",
+      "1y3EgxpX4kcOy0BxYzFMO88pquQ15Ise6",
+      "1RIZpQt4hwcuuHBOFCYv6tG8i_aker6M4",
+      "1BYXfkGauMb0upgkkv1t-xINWB5yh9j7i",
+      "15Im2_8lYUC-gLRhdXVxoK7-v1pTdeMss",
+      "1qn-2x50pYrLjTGu7NC5CcOMxrU6aKE24",
+      "1B_LHMoaafb2vNzNLTGB8YhU401UJraYF",
+      "1N-hPrAD68H1_CuyN4WhAxTnnCDMbzIVB",
+      "1Z4WGi3mx1mhU4P5mL0WD-JZ-yxcmdGEw"
     ]
   },
   {

@@ -13,6 +13,9 @@ const stockCatalog = JSON.parse(source("catalog-estoque.json"));
 const financeCatalog = JSON.parse(source("catalog-financeiro.json"));
 const integrationsCatalog = JSON.parse(source("catalog-integracoes.json"));
 const fiscalCount = initialCatalog.items.length;
+const stockCount = stockCatalog.items.length;
+const stockFolderId = "1G7AwwdQHdpPAewPY_gidjwbE3C-0lpCU";
+const oldStockFolderId = "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp";
 const financeCount = financeCatalog.items.length;
 const integrationsCount = integrationsCatalog.items.length;
 const legacyFinanceFolderId = "1XGAO6zAHm89SjydOFn5VucEI4msZIoYg";
@@ -206,7 +209,7 @@ test("manifest keeps Opa tools scoped and enables only templates across websites
   assert.deepEqual(manifest.optional_host_permissions, ["https://drive.google.com/*"]);
   assert.equal(manifest.permissions.includes("activeTab"), false);
   assert.equal(manifest.name, "Opa! Speed Utils");
-  assert.equal(manifest.version, "1.5.4");
+  assert.equal(manifest.version, "1.5.7");
   const observer = manifest.content_scripts.find((entry) => entry.js?.includes("externa/observe.js"));
   const bridge = manifest.content_scripts.find((entry) => entry.js?.includes("externa/bridge.js"));
   assert.deepEqual(observer.matches, [opaPattern]); assert.equal(observer.world, "MAIN"); assert.equal(observer.run_at, "document_start");
@@ -568,22 +571,26 @@ test("popup refuses to insert into an unrelated active tab", async () => {
     assert.equal(page.requests.filter((r) => r.type === "SV_INSERT").length, 0);
   } finally { page.close(); }
 });
-test("stock catalog preserves all 184 links and reads the supplied 171-item root snapshot", () => {
+test("stock catalog includes both branches of the parent folder and preserves the existing videos", () => {
   const page = pageHarness();
   try {
     const core = page.window.SpeedVideosCore;
     const catalog = core.validateCatalog(stockCatalog, "estoque");
-    assert.equal(catalog.items.length, 184);
-    for (let i = 0; i < 184; i++) assert.equal(catalog.items[i].url, stockCatalog.items[i].url);
+    assert.equal(catalog.source.folderId, stockFolderId);
+    assert.equal(catalog.items.length, 250);
+    const previousPath = catalog.folders.find((folder) => folder.folderId === oldStockFolderId).path;
+    assert.equal(catalog.items.filter((item) => item.folderPath.startsWith(previousPath)).length, 184);
+    assert.ok(core.search(catalog.items, "fator cabo drop").length > 0);
+    assert.ok(core.search(catalog.items, "produtos no estoque quantidade").length > 0);
     assert.ok(core.search(catalog.items, "comodato").length > 0);
     assert.equal(core.itemFromFile("03-03-2026 -Manter conectado mobile.mp4", catalog.items[0].url, "Estoque").title, "Manter conectado mobile");
     assert.equal(core.itemFromFile("03-03-2026 -Manter conectado mobile.mp4", catalog.items[0].url, "Estoque").dateInFilename, "2026-03-03");
     if (process.env.SPEEDVIDEOS_STOCK_HTML) {
       const actual = core.parsePublicFolder(fs.readFileSync(process.env.SPEEDVIDEOS_STOCK_HTML, "utf8"), "estoque");
       assert.equal(actual.items.length, 171);
-      const rootItems = stockCatalog.items.filter((item) => item.folderId === "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp");
+      const rootItems = stockCatalog.items.filter((item) => item.folderId === oldStockFolderId);
       assert.deepEqual([...actual.items.map((i) => i.id)].sort(), rootItems.map((i) => i.id).sort());
-      assert.equal(actual.source.folderId, "1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp");
+      assert.equal(actual.source.folderId, stockFolderId);
     }
   } finally { page.close(); }
 });
@@ -591,7 +598,7 @@ test("worker remembers the selected area and rejects unknown areas", async () =>
   const worker = workerHarness();
   const selected = await worker.send({ type: "SV_SET_AREA", areaId: "estoque" });
   assert.equal(selected.ok, true); assert.equal(selected.state.activeArea, "estoque");
-  assert.equal(selected.state.catalog.items.length, 184);
+  assert.equal(selected.state.catalog.items.length, stockCount);
   assert.equal((await worker.send({ type: "SV_STATE" })).state.activeArea, "estoque");
   assert.equal((await worker.send({ type: "SV_SET_AREA", areaId: "comercial" })).ok, false);
   assert.equal(worker.stored.activeArea, "estoque");
@@ -605,11 +612,35 @@ test("version 0.1 configuration, fiscal catalog, favorites and sync time survive
   worker.stored.favorites = [previous.items[0].id]; worker.stored.lastSync = "2026-10-06T15:00:00Z";
   const { state } = await worker.send({ type: "SV_STATE" });
   assert.equal(state.catalogs.fiscal.snapshotDate, "2026-10-06");
-  assert.equal(state.catalogs.estoque.items.length, 184);
+  assert.equal(state.catalogs.estoque.items.length, stockCount);
   assert.equal(state.opaOrigin, origin); assert.equal(state.favorites[0], previous.items[0].id);
   assert.equal(state.lastSyncByArea.fiscal, worker.stored.lastSync);
   await worker.send({ type: "SV_SAVE_CATALOG", areaId: "estoque", catalog: stockCatalog });
   assert.equal((await worker.send({ type: "SV_STATE" })).state.catalogs.fiscal.snapshotDate, "2026-10-06");
+});
+test("stock catalog changes source for existing users and retains saved videos, favorites and titles", async () => {
+  const core = coreContext();
+  const previous = clone(stockCatalog);
+  const oldFolder = previous.folders.find((folder) => folder.folderId === oldStockFolderId);
+  previous.source.folderId = oldStockFolderId;
+  previous.items = previous.items.filter((item) => item.folderPath.startsWith(oldFolder.path));
+  const savedOnly = core.itemFromFile("Relatório | Vídeo salvo do Drive.mp4",
+    "https://drive.google.com/file/d/saved-stock-video/view", "Estoque");
+  previous.items.push({ ...savedOnly, folderId: oldFolder.folderId, folderPath: "Estoque" });
+  const favorite = previous.items[0].id;
+  const worker = workerHarness({
+    catalogs: { estoque: previous }, activeArea: "estoque", favorites: [favorite, savedOnly.id],
+    videoTitles: { [favorite]: "Meu título de Estoque" }, lastSyncByArea: { estoque: "2026-12-04T10:00:00Z" },
+  });
+  const { ok, state } = await worker.send({ type: "SV_STATE" });
+  assert.equal(ok, true);
+  assert.equal(state.activeArea, "estoque");
+  assert.equal(state.catalog.source.folderId, stockFolderId);
+  assert.equal(state.catalog.items.length, stockCount + 1);
+  assert.equal(state.catalog.items.find((item) => item.id === savedOnly.id).folderPath, oldFolder.path);
+  assert.equal(state.catalog.items.find((item) => item.id === favorite).displayTitle, "Meu título de Estoque");
+  assert.deepEqual(state.favorites, [favorite, savedOnly.id]);
+  assert.equal(state.lastSync, null);
 });
 test("new bundled videos appear in older saved catalogs while keeping settings and newer Drive snapshots", async () => {
   const previous = clone(initialCatalog);
@@ -645,14 +676,14 @@ test("stock fetch uses the stock folder and its update cannot overwrite the fisc
   const worker = workerHarness(); worker.allowed.add("https://drive.google.com/*");
   worker.setFolderResponse({ ok: true, url: "https://drive.google.com/embeddedfolderview", text: async () => "<p>fixture</p>" });
   assert.equal((await worker.send({ type: "SV_FETCH_FOLDER", areaId: "estoque" })).ok, true);
-  assert.ok(worker.network[0].url.includes("1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp"));
+  assert.ok(worker.network[0].url.includes(stockFolderId));
   assert.equal((await worker.send({ type: "SV_SAVE_CATALOG", areaId: "estoque", catalog: initialCatalog })).ok, false);
   await worker.send({ type: "SV_SAVE_CATALOG", areaId: "estoque", catalog: stockCatalog });
-  assert.equal(worker.stored.catalogs.estoque.itemCount, 184);
+  assert.equal(worker.stored.catalogs.estoque.itemCount, stockCount);
   assert.equal(worker.stored.catalogs.fiscal, undefined);
   const { state } = await worker.send({ type: "SV_STATE" });
   assert.equal(state.catalogs.fiscal.items.length, fiscalCount);
-  assert.equal(state.catalogs.estoque.items.length, 184);
+  assert.equal(state.catalogs.estoque.items.length, stockCount);
 });
 test("simultaneous area updates and favorites preserve both catalogs", async () => {
   const worker = workerHarness();
@@ -663,7 +694,7 @@ test("simultaneous area updates and favorites preserve both catalogs", async () 
     worker.send({ type: "SV_FAVORITE", id: stockCatalog.items[0].id })
   ]);
   assert.equal(worker.stored.catalogs.fiscal.itemCount, fiscalCount);
-  assert.equal(worker.stored.catalogs.estoque.itemCount, 184);
+  assert.equal(worker.stored.catalogs.estoque.itemCount, stockCount);
   assert.ok(worker.stored.favorites.includes(initialCatalog.items[0].id));
   assert.ok(worker.stored.favorites.includes(stockCatalog.items[0].id));
 });
@@ -680,7 +711,7 @@ test("chat area switch clears fiscal filters and inserts a stock link", async ()
     const sector = panel.querySelector(".sv-sector-select"); sector.value = "estoque";
     sector.dispatchEvent(new page.window.Event("change")); await page.settle();
     assert.equal(input.value, ""); assert.equal(favorites.checked, false);
-    assert.equal(panel.querySelectorAll(".sv-card").length, 184);
+    assert.equal(panel.querySelectorAll(".sv-card").length, stockCount);
     assert.equal(sector.value, "estoque");
     const url = panel.querySelector(".sv-link").href;
     assert.ok(stockCatalog.items.some((item) => item.url === url));
@@ -700,7 +731,7 @@ test("popup has a sector dropdown and retains favorites when switching back", as
     assert.equal(page.document.querySelector(".sv-controls .sv-sector-select"), null);
     assert.equal(sector.options.length, coreContext().areas.length); assert.equal(page.document.querySelector(".sv-area-btn"), null);
     sector.value = "estoque"; sector.dispatchEvent(new page.window.Event("change")); await page.settle();
-    assert.equal(page.document.querySelectorAll(".sv-card").length, 184);
+    assert.equal(page.document.querySelectorAll(".sv-card").length, stockCount);
     sector.value = "fiscal"; sector.dispatchEvent(new page.window.Event("change")); await page.settle();
     const favorites = page.document.querySelector('input[type="checkbox"]'); favorites.checked = true;
     favorites.dispatchEvent(new page.window.Event("change"));
@@ -824,12 +855,12 @@ test("options refreshes only the chosen area and displays its own count and sour
     page.run("options.js"); await page.settle();
     const select = page.document.getElementById("catalog-area"); select.value = "estoque";
     select.dispatchEvent(new page.window.Event("change"));
-    assert.match(page.document.getElementById("catalog-info").textContent, /Estoque: 184/);
-    assert.ok(page.document.getElementById("folder-link").href.includes("1Is02Ons_d8KJ4n_C7E48zHLUgoIu8jhp"));
+    assert.match(page.document.getElementById("catalog-info").textContent, new RegExp(`Estoque: ${stockCount}`));
+    assert.ok(page.document.getElementById("folder-link").href.includes(stockFolderId));
     page.document.getElementById("update").click(); await page.settle();
     assert.equal(page.requests.find((r) => r.type === "SV_FETCH_FOLDER").areaId, "estoque");
     assert.equal(page.requests.find((r) => r.type === "SV_SAVE_CATALOG").areaId, "estoque");
-    assert.match(page.document.getElementById("update-status").textContent, /Estoque atualizado: 184/);
+    assert.match(page.document.getElementById("update-status").textContent, new RegExp(`Estoque atualizado: ${stockCount}`));
   } finally { page.close(); }
 });
 function withNewVideo(catalog, areaId) {
@@ -853,7 +884,7 @@ test("refresh button discovers new videos in both folders while preserving area,
     button.click(); button.click();
     assert.equal(button.disabled, true); await page.settle();
     const state = (await page.window.SpeedVideosView.send({ type: "SV_STATE" })).state;
-    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, 185);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, stockCount + 1);
     assert.equal(state.activeArea, "fiscal"); assert.equal(input.value, "nfcom");
     assert.ok(state.catalogs.fiscal.items.some((item) => item.id === "mock-new-fiscal"));
     assert.ok(state.catalogs.estoque.items.some((item) => item.id === "mock-new-estoque"));
@@ -875,7 +906,7 @@ test("refresh in the chat works without exposing the permissions API to the cont
     panel.querySelector(".sv-refresh").click(); await page.settle();
     const sector = panel.querySelector(".sv-sector-select"); sector.value = "estoque";
     sector.dispatchEvent(new page.window.Event("change")); await page.settle();
-    assert.equal(panel.querySelectorAll(".sv-card").length, 185);
+    assert.equal(panel.querySelectorAll(".sv-card").length, stockCount + 1);
     assert.ok([...panel.querySelectorAll(".sv-link")].some((link) => link.href.includes("mock-new-estoque")));
     assert.equal(readableText(page.document.getElementById("input_envio_msg")), "");
   } finally { page.close(); }
@@ -895,7 +926,7 @@ test("a failed folder preserves its catalog while the other folder receives new 
     page.setRemoteCatalog("estoque", withNewVideo(stockCatalog, "estoque"));
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, 185);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, stockCount + 1);
     assert.equal(page.requests.filter((r) => r.type === "SV_SAVE_CATALOG").length, coreContext().areas.length - 1);
     const status = page.document.querySelector(".sv-status");
     assert.equal(status.dataset.error, "true"); assert.match(status.textContent, /Fiscal: atualização falhou/);
@@ -911,7 +942,7 @@ test("empty or login responses never erase a saved catalog", async () => {
     page.setRemoteHtml("integracoes", "");
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, 184);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount); assert.equal(state.catalogs.estoque.items.length, stockCount);
     assert.equal(page.requests.filter((r) => r.type === "SV_SAVE_CATALOG").length, 0);
     assert.equal(page.document.querySelector(".sv-status").dataset.error, "true");
   } finally { page.close(); }
@@ -972,7 +1003,7 @@ test("update migrates a former Opa URL while preserving both catalogs, favorites
   assert.deepEqual(worker.stored, { ...previous, opaOrigin: origin });
   assert.equal([...worker.registered.values()][0].matches.join(","), opaPattern);
   const { state } = await worker.send({ type: "SV_STATE" });
-  assert.equal(state.activeArea, "estoque"); assert.equal(state.catalog.items.length, 184);
+  assert.equal(state.activeArea, "estoque"); assert.equal(state.catalog.items.length, stockCount);
   assert.equal(worker.network.length, 0);
 });
 
@@ -1068,7 +1099,7 @@ test("recursive refresh deduplicates videos and cycles and skips excluded folder
     page.setFolderHtml("allowed-grandchild", folderPage([extra], [{ id: "allowed-child", name: "Voltar" }]));
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.estoque.items.length, 185);
+    assert.equal(state.catalogs.estoque.items.length, stockCount + 1);
     assert.equal(state.catalogs.estoque.folders.length, 3); assert.equal(state.catalogs.estoque.ignoredFolders.length, 2);
     const queries = page.requests.filter((request) => request.type === "SV_FETCH_FOLDER" && request.areaId === "estoque");
     assert.deepEqual(queries.map((request) => request.folderId), [rootId, "allowed-child", "allowed-grandchild"]);
@@ -1100,7 +1131,7 @@ test("a failed required subfolder retains the entire saved sector while the othe
     page.setRemoteCatalog("fiscal", withNewVideo(initialCatalog, "fiscal"));
     page.run("popup.js"); await page.settle(); page.document.querySelector(".sv-refresh").click(); await page.settle();
     const { state } = await page.window.SpeedVideosView.send({ type: "SV_STATE" });
-    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, 184);
+    assert.equal(state.catalogs.fiscal.items.length, fiscalCount + 1); assert.equal(state.catalogs.estoque.items.length, stockCount);
     assert.equal(page.requests.filter((request) => request.type === "SV_SAVE_CATALOG" && request.areaId === "estoque").length, 0);
     assert.match(page.document.querySelector(".sv-status").textContent, /Subpasta restrita/);
   } finally { page.close(); }
@@ -1208,7 +1239,7 @@ test("chat insertion uses the latest saved custom message with subject, title an
 });
 
 const treeIndexPath = process.env.SPEEDVIDEOS_TREE_INDEX || path.join(__dirname, "fixtures", "drive", "index.json");
-test("full tree refresh matches the public Oct 8 snapshots and excludes review folders and PDFs", { skip: !fs.existsSync(treeIndexPath) }, async () => {
+test("full tree refresh matches the public snapshots and skips excluded folders and files", { skip: !fs.existsSync(treeIndexPath) }, async () => {
   const page = pageHarness(`${origin}/chat`, '<main id="app"></main>');
   try {
     const index = JSON.parse(fs.readFileSync(treeIndexPath, "utf8"));
@@ -1219,12 +1250,14 @@ test("full tree refresh matches the public Oct 8 snapshots and excludes review f
     assert.equal(result.failed.length, 0);
     for (const [areaId, expected] of [["fiscal", initialCatalog], ["estoque", stockCatalog], ["financeiro", financeCatalog], ["integracoes", integrationsCatalog]]) {
       const catalog = result.state.catalogs[areaId];
-      const expectedIds = index.find((area) => area.areaId === areaId)?.expectedItemIds || expected.items.map((item) => item.id);
+      const fixtureArea = index.find((area) => area.areaId === areaId);
+      const expectedIds = fixtureArea?.expectedItemIds || expected.items.map((item) => item.id);
       assert.deepEqual([...catalog.items.map((item) => item.id)].sort(), [...expectedIds].sort());
-      assert.equal(catalog.ignoredFolders.length, areaId === "financeiro" ? 0 : 1);
+      assert.equal(catalog.ignoredFolders.length, fixtureArea?.ignoredFolders.length ?? expected.ignoredFolders.length);
       assert.ok(catalog.items.every((item) => !/\.pdf$/i.test(item.originalFilename)));
     }
-    assert.equal(result.state.catalogs.estoque.folders.length, 3);
+    assert.equal(result.state.catalogs.estoque.folders.length, 6);
+    assert.ok(result.state.catalogs.estoque.items.every((item) => !/audio ruim/i.test(item.originalFilename)));
     const requested = new Set(page.requests.filter((request) => request.type === "SV_FETCH_FOLDER").map((request) => request.folderId));
     for (const area of index) for (const ignored of area.ignoredFolders) assert.equal(requested.has(ignored.folderId), false);
   } finally { page.close(); }

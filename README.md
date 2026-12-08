@@ -1,10 +1,10 @@
 # Opa! Speed Utils
 
-Versão 1.5.4. Extensão com vídeos, checklist, agrupamento da fila e avisos no Opa! Suite, além de templates de mensagens nos sites do navegador.
+Versão 1.5.7. Extensão com vídeos, checklist, agrupamento da fila e avisos no Opa! Suite, além de templates de mensagens nos sites do navegador.
 
 ## Instalação
 
-1. Extraia `Opa-Speed-Utils-v1.5.4.zip` em uma pasta permanente.
+1. Extraia `Opa-Speed-Utils-v1.5.7.zip` em uma pasta permanente.
 2. Abra `chrome://extensions` e ative o Modo do desenvolvedor.
 3. Clique em Carregar sem compactação e selecione a pasta `opa-speed-utils`, que contém `manifest.json`.
 4. Desative as extensões antigas Speed Vídeos, Pendências e OpaAlert.
@@ -35,7 +35,7 @@ As chaves de tarefas, tags, catálogos e favoritos da 1.0.0 foram mantidas. A at
 - Quando um atendimento tem vários itens, o de maior prioridade define seu subgrupo. Ele aparece uma vez; a contagem usa todas as tarefas ainda abertas.
 - O filtro padrão é Considerar somente, com as tags prontas padrão já listadas. Também é possível ignorar itens. O filtro não altera a contagem de pendências.
 - Prioridades personalizadas, com arrastar e soltar ou botões de subir/descer. Ao salvar, cada prioridade fica disponível nas tags prontas de Pendências, sem duplicar nomes equivalentes. Itens novos também entram na lista de subgrupos quando Considerar somente está selecionado. Remover uma prioridade mantém sua tag pronta e as tarefas já criadas.
-- Fixados em um grupo próprio, contadores, recolhimento salvo e indicação de mensagens não lidas mesmo nos grupos fechados.
+- Fixados em um grupo próprio, contadores e recolhimento salvo. Uma bolinha laranja ao lado do nome do grupo ou subgrupo indica mensagens não lidas, inclusive quando estiver recolhido.
 - Ordem automática dos cartões por mensagens não lidas, prioridade e ordem original do Opa! nos empates. A ordenação por inatividade vem desmarcada e pode ser ativada nas opções.
 - Ao adicionar, concluir ou remover tarefas, os grupos são atualizados nas abas abertas do mesmo perfil.
 - Agrupamento, ordem automática e alertas podem ser ligados ou desligados separadamente na aba Fila. Nas opções, use Salvar organização para aplicar as personalizações.
@@ -69,7 +69,7 @@ A lista e o P acompanham as mudanças recebidas na aba aberta, sem precisar reca
 ## Vídeos
 
 - Botão Vídeos junto ao campo de mensagem do atendimento.
-- Catálogos Fiscal, Estoque, Financeiro e Integrações Gerais, com 709 vídeos no pacote atualizado em 19/11/2026.
+- Catálogos Fiscal, Estoque, Financeiro e Integrações Gerais, com 775 vídeos. Estoque tem 250 vídeos de ordens de serviço, estoque geral, itens patrimoniais e relatórios.
 - Pesquisa, favoritos, links úteis, mensagem personalizada e títulos editáveis.
 - Pastas públicas pessoais do Drive e atualização manual de pastas e subpastas.
 - Inserção no rascunho do chat; o atendente revisa e envia a mensagem.
